@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_account_orders') }}">Back to my orders</a></p>
+    <h1>Order #{{ order.id }}</h1>
+    <p>Placed on {{ order.createdAt|date('d M Y H:i') }}</p>
+    <p>Status: <span class="badge text-bg-secondary">{{ order.status.label }}</span></p>
+    <p>{{ order.customerName }}<br>{{ order.address|nl2br }}<br>{{ order.phone }}</p>
+
+    {{ include('_order_items.html.twig') }}
+
+    {% if order.status.value == 'pending' %}
+        <a class="btn btn-success" href="{{ path('app_checkout_pay', {id: order.id}) }}">Pay for this order</a>
+    {% endif %}
+{% endblock %}

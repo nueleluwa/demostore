@@ -1,0 +1,16 @@
+<table class="table">
+    <thead>
+        <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th></tr>
+    </thead>
+    <tbody>
+        {% for item in order.items %}
+            <tr>
+                <td>{{ item.productName }}</td>
+                <td>{{ item.unitPrice|money }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.subtotal|money }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p class="h4">Total: {{ order.total|money }}</p>

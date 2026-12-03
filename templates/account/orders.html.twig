@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My orders{% endblock %}
+
+{% block body %}
+    <h1>My orders</h1>
+
+    {% if orders is empty %}
+        <p>You have no orders yet. <a href="{{ path('app_home') }}">Start shopping</a></p>
+    {% else %}
+        <table class="table">
+            <thead>
+                <tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.createdAt|date('d M Y H:i') }}</td>
+                        <td>{{ order.total|money }}</td>
+                        <td><span class="badge text-bg-secondary">{{ order.status.label }}</span></td>
+                        <td><a href="{{ path('app_account_order', {id: order.id}) }}">Details</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
