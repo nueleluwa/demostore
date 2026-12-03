@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ currentCategory ? currentCategory.name : 'All products' }}{% endblock %}
+
+{% block body %}
+    <h1 class="mb-3">{{ currentCategory ? currentCategory.name : 'All products' }}</h1>
+
+    <div class="mb-4">
+        <a class="btn btn-sm {{ currentCategory ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ path('app_home') }}">All</a>
+        {% for category in categories %}
+            <a class="btn btn-sm {{ currentCategory == category ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path('app_home', {category: category.slug}) }}">{{ category.name }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="row g-4">
+        {% for product in products %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100">
+                    <img src="{{ product.imageUrl }}" class="card-img-top" alt="{{ product.name }}">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">{{ product.name }}</h2>
+                        <p class="card-text">{{ product.price|money }}</p>
+                        <a href="{{ path('app_product_show', {slug: product.slug}) }}" class="btn btn-primary">View</a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p>No products found.</p>
+        {% endfor %}
+    </div>
+
+    {% if pageCount > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination">
+                {% for number in 1..pageCount %}
+                    <li class="page-item {{ number == page ? 'active' : '' }}">
+                        <a class="page-link" href="{{ path('app_home', {category: currentCategory ? currentCategory.slug : null, page: number}) }}">{{ number }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_home') }}">Back to products</a></p>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <img src="{{ product.imageUrl }}" class="img-fluid rounded" alt="{{ product.name }}">
+        </div>
+        <div class="col-md-6">
+            <h1>{{ product.name }}</h1>
+            <p><a href="{{ path('app_home', {category: product.category.slug}) }}">{{ product.category.name }}</a></p>
+            <p class="h3">{{ product.price|money }}</p>
+            <p>{{ product.description }}</p>
+            <p>{{ product.stock > 0 ? product.stock ~ ' in stock' : 'Out of stock' }}</p>
+        </div>
+    </div>
+{% endblock %}
