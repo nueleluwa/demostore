@@ -7,3 +7,6 @@ services:
 
     App\:
         resource: '../src/'
+
+    Doctrine\DBAL\Driver\AbstractSQLiteDriver\Middleware\EnableForeignKeys:
+        tags: ['doctrine.middleware']
