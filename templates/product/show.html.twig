@@ -15,6 +15,14 @@
             <p class="h3">{{ product.price|money }}</p>
             <p>{{ product.description }}</p>
             <p>{{ product.stock > 0 ? product.stock ~ ' in stock' : 'Out of stock' }}</p>
+
+            {% if product.stock > 0 %}
+                <form method="post" action="{{ path('app_cart_add', {id: product.id}) }}" class="d-flex gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control w-auto">
+                    <button class="btn btn-primary" type="submit">Add to cart</button>
+                </form>
+            {% endif %}
         </div>
     </div>
 {% endblock %}

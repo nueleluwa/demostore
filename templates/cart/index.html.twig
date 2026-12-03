@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Your cart{% endblock %}
+
+{% block body %}
+    <h1>Your cart</h1>
+
+    {% if items is empty %}
+        <p>Your cart is empty. <a href="{{ path('app_home') }}">Start shopping</a></p>
+    {% else %}
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td><a href="{{ path('app_product_show', {slug: item.product.slug}) }}">{{ item.product.name }}</a></td>
+                        <td>{{ item.product.price|money }}</td>
+                        <td>
+                            <form method="post" action="{{ path('app_cart_update', {id: item.product.id}) }}" class="d-flex gap-2">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" class="form-control w-auto">
+                                <button class="btn btn-outline-secondary" type="submit">Update</button>
+                            </form>
+                        </td>
+                        <td>{{ item.subtotal|money }}</td>
+                        <td>
+                            <form method="post" action="{{ path('app_cart_remove', {id: item.product.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                                <button class="btn btn-outline-danger" type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="h4">Total: {{ total|money }}</p>
+
+        <form method="post" action="{{ path('app_cart_clear') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+            <button class="btn btn-link text-danger px-0" type="submit">Empty cart</button>
+        </form>
+    {% endif %}
+{% endblock %}
