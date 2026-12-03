@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block body %}
+    <h1>Checkout</h1>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button class="btn btn-primary" type="submit">Place order</button>
+            {{ form_end(form) }}
+        </div>
+        <div class="col-md-5">
+            <h2 class="h4">Summary</h2>
+            <ul class="list-group">
+                {% for item in items %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ item.quantity }} × {{ item.product.name }}</span>
+                        <span>{{ item.subtotal|money }}</span>
+                    </li>
+                {% endfor %}
+                <li class="list-group-item d-flex justify-content-between fw-bold">
+                    <span>Total</span>
+                    <span>{{ total|money }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}

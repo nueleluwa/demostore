@@ -43,6 +43,7 @@
         </table>
 
         <p class="h4">Total: {{ total|money }}</p>
+        <a class="btn btn-success" href="{{ path('app_checkout') }}">Go to checkout</a>
 
         <form method="post" action="{{ path('app_cart_clear') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
