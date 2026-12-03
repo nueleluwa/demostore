@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New product{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_admin_product_index') }}">Back to list</a></p>
+    <h1>New product</h1>
+    {{ include('admin/product/_form.html.twig') }}
+{% endblock %}

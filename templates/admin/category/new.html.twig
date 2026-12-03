@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New category{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_admin_category_index') }}">Back to list</a></p>
+    <h1>New category</h1>
+    {{ include('admin/category/_form.html.twig') }}
+{% endblock %}

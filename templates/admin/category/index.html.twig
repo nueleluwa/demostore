@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manage categories{% endblock %}
+
+{% block body %}
+    <h1>Manage categories</h1>
+    <a class="btn btn-primary mb-3" href="{{ path('app_admin_category_new') }}">Add category</a>
+
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Name</th><th>Products</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>{{ category.products|length }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('app_admin_category_edit', {id: category.id}) }}">Edit</a>
+                        {{ include('admin/category/_delete_form.html.twig') }}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">Nothing here yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

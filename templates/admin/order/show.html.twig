@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_admin_order_index') }}">Back to list</a></p>
+    <h1>Order #{{ order.id }}</h1>
+    <p>Account: {{ order.user.email }}</p>
+    <p>{{ order.customerName }}<br>{{ order.address|nl2br }}<br>{{ order.phone }}</p>
+
+    {{ include('_order_items.html.twig') }}
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary" type="submit">Update status</button>
+    {{ form_end(form) }}
+{% endblock %}
