@@ -6,7 +6,7 @@ Payment is fake. No real money moves.
 
 ## What you need
 
-1. PHP 8.2 or newer
+1. PHP 8.3 or newer
 2. The PHP extension `pdo_sqlite` (open your `php.ini` file and remove the `;` in front of `extension=pdo_sqlite`)
 3. Composer
 4. The Symfony CLI (optional)
