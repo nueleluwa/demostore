@@ -55,7 +55,7 @@ git init
 ### Key files
 
 1. `composer.json` lists the packages the project depends on
-2. `.env` holds settings, including `DATABASE_URL`, which points to a SQLite file in the `var` folder
+2. `.env.dist` holds safe default settings, including `DATABASE_URL`, which points to a SQLite file in the `var` folder. Secrets such as `APP_SECRET` go in `.env.local`, which Git ignores
 3. `config/packages` holds one settings file per package
 4. `public/index.php` is the single entry point for every web request
 5. `bin/console` runs Symfony commands

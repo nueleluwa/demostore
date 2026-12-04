@@ -17,6 +17,7 @@ Run these commands inside the project folder.
 
 ```bash
 composer install
+php -r "file_put_contents('.env.local', 'APP_SECRET='.bin2hex(random_bytes(16)).PHP_EOL, FILE_APPEND);"
 php bin/console doctrine:migrations:migrate
 php bin/console doctrine:fixtures:load
 symfony serve
