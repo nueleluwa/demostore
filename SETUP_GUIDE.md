@@ -110,7 +110,15 @@ composer install
 
 This takes a few minutes the first time.
 
-### Step 4: Create the database
+### Step 4: Create your secret key
+
+```powershell
+php -r "file_put_contents('.env.local', 'APP_SECRET='.bin2hex(random_bytes(16)).PHP_EOL, FILE_APPEND);"
+```
+
+This saves a random key in `.env.local`. That file stays on your laptop and is never uploaded to GitHub.
+
+### Step 5: Create the database
 
 ```powershell
 php bin/console doctrine:migrations:migrate
@@ -118,7 +126,7 @@ php bin/console doctrine:migrations:migrate
 
 Type `yes` if it asks you to confirm.
 
-### Step 5: Load the demo data
+### Step 6: Load the demo data
 
 ```powershell
 php bin/console doctrine:fixtures:load
@@ -126,7 +134,7 @@ php bin/console doctrine:fixtures:load
 
 Type `yes`. This command empties the database before filling it again.
 
-### Step 6: Start the store
+### Step 7: Start the store
 
 ```powershell
 php -S 127.0.0.1:8000 -t public
@@ -134,7 +142,7 @@ php -S 127.0.0.1:8000 -t public
 
 Open http://127.0.0.1:8000 in your browser. Keep the terminal open while you use the store. Press `Ctrl` and `C` to stop it.
 
-The next time, you only need Step 2 and Step 6.
+The next time, you only need Step 2 and Step 7.
 
 ## Part 4: Login details
 
@@ -240,10 +248,10 @@ Install PHP 8.3 or newer.
 Run `php bin/console cache:clear`. If it says OK, carry on.
 
 **"no such table"**
-Run Part 3, Step 4 again.
+Run Part 3, Step 5 again.
 
 **The page does not open**
-Check that the terminal from Part 3, Step 6 is still running.
+Check that the terminal from Part 3, Step 7 is still running.
 
 **Port 8000 is already in use**
 Use another number, for example `php -S 127.0.0.1:8001 -t public`.
