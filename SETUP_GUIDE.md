@@ -312,6 +312,7 @@ The project was built in ten phases, then tests and documents were added.
 13. **Search and page numbers.** Added product search, and page numbers on the admin and order lists.
 14. **Brand.** Gave the shop its name, colours, drawings and layout.
 15. **Design improvements.** Added a main menu, icons, an account page with tabs, product features, About and Contact pages, and a full footer.
+16. **Product photos.** Replaced the product drawings with free stock photos, and added a Photo credits page that names each photographer and links to the original.
 
 To see this history yourself:
 
@@ -325,7 +326,7 @@ For the commands, files and ideas behind each phase, with practice exercises, re
 
 1. No real payments
 2. No emails or password reset
-3. No picture uploads (the pictures are drawings stored in `public/images/products`)
+3. No picture uploads (the pictures are photos stored in `public/images/products`)
 4. Some footer items, such as Delivery and Privacy, are placeholders with no page yet
 5. Cancelling an order does not put the items back in stock
 
@@ -365,4 +366,4 @@ Use another number, for example `php -S 127.0.0.1:8001 -t public`.
 Check your internet connection. Bootstrap and the fonts are downloaded from the internet.
 
 **You want to check that everything works**
-Run `php bin/phpunit`. You should see `OK (24 tests, 97 assertions)`.
+Run `php bin/phpunit`. You should see `OK (26 tests, 115 assertions)`.

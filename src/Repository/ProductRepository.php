@@ -50,6 +50,15 @@ class ProductRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findWithPhotoCredit(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.photographer IS NOT NULL')
+            ->orderBy('p.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function findRelated(Product $product, int $limit): array
     {
         return $this->createQueryBuilder('p')

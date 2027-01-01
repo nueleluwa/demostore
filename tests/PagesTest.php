@@ -50,6 +50,29 @@ class PagesTest extends StoreTestCase
         $this->assertSelectorCount(2, '.product-card');
     }
 
+    public function testEveryProductPhotoExistsAndIsCredited(): void
+    {
+        $crawler = $this->client->request('GET', '/photo-credits');
+
+        $this->assertSelectorCount(12, '.credits li');
+        $this->assertSelectorCount(12, '.credits a[href^="https://stocksnap.io/photo/"]');
+
+        foreach ($crawler->filter('.credits img')->extract(['src']) as $image) {
+            $this->assertFileExists(dirname(__DIR__) . '/public' . $image);
+        }
+    }
+
+    public function testAdminCannotSaveAnUnsafePhotoLink(): void
+    {
+        $this->logInAs('admin@demo.test');
+        $this->client->request('GET', '/admin/product');
+        $this->client->clickLink('Edit');
+        $this->client->submitForm('Save', ['product[photoUrl]' => 'javascript:alert(1)']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorTextContains('.invalid-feedback', 'This value is not a valid URL.');
+    }
+
     public function testAdminCanReadAContactMessage(): void
     {
         $this->client->request('GET', '/contact');
@@ -97,7 +120,7 @@ class PagesTest extends StoreTestCase
     public function testFooterLinksWork(): void
     {
         $links = $this->client->request('GET', '/about')->filter('.site-footer a')->extract(['href']);
-        $this->assertCount(8, $links);
+        $this->assertCount(9, $links);
 
         foreach ($links as $link) {
             $this->client->request('GET', $link);

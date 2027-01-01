@@ -46,6 +46,15 @@ class Product
     #[Assert\Regex(pattern: '~^(https?://|/images/)\S+$~', message: 'Use a full web address, or a path that starts with /images/.')]
     private ?string $imageUrl = null;
 
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100)]
+    private ?string $photographer = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    #[Assert\Url(requireTld: true)]
+    private ?string $photoUrl = null;
+
     #[ORM\ManyToOne(inversedBy: 'products')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
@@ -143,6 +152,30 @@ class Product
     public function setImageUrl(?string $imageUrl): static
     {
         $this->imageUrl = $imageUrl;
+
+        return $this;
+    }
+
+    public function getPhotographer(): ?string
+    {
+        return $this->photographer;
+    }
+
+    public function setPhotographer(?string $photographer): static
+    {
+        $this->photographer = $photographer;
+
+        return $this;
+    }
+
+    public function getPhotoUrl(): ?string
+    {
+        return $this->photoUrl;
+    }
+
+    public function setPhotoUrl(?string $photoUrl): static
+    {
+        $this->photoUrl = $photoUrl;
 
         return $this;
     }

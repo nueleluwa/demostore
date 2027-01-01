@@ -139,7 +139,7 @@ This command deletes the current data before loading the demo data.
 1. `src/DataFixtures/AppFixtures.php` creates the demo records
 2. `src/Service/SlugService.php` turns a name into a unique URL friendly word, and the admin area uses it later
 
-Product pictures are SVG drawings in `public/images/products`, so they work without the internet.
+Product pictures are photos in `public/images/products`, so they work without the internet. They came from StockSnap under the CC0 licence, which lets anyone use them. The shop still names each photographer on its Photo credits page (`/photo-credits`). Always check the licence before you use someone's photo, and keep a link to where you found it.
 
 ### Key concepts
 
@@ -466,7 +466,7 @@ The made-up brand, Ojalane, takes its name from "ọjà", the Yoruba word for ma
 1. `public/css/app.css` holds the colours and the few custom styles
 2. `templates/_head.html.twig`, `_navbar.html.twig` and `_footer.html.twig` are shared by the pages
 3. `templates/_order_status.html.twig` draws an order status the same way everywhere
-4. `public/images` holds the drawings
+4. `public/images` holds the pattern drawing and the product photos
 
 ### Key concepts
 
@@ -533,7 +533,7 @@ There are 24 functional tests. They share `tests/StoreTestCase.php`, which build
 
 1. `tests/StoreTest.php` covers the home page, search, sign up, cart, a full purchase and the admin area
 2. `tests/ReviewTest.php` covers posting, editing and deleting reviews, including attempts that must fail
-3. `tests/PagesTest.php` covers the account tabs, product features, contact messages, category icons and footer links
+3. `tests/PagesTest.php` covers the account tabs, product features, contact messages, category icons, photo credits and footer links
 
 ```bash
 php bin/phpunit

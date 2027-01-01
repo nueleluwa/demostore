@@ -10,6 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -33,7 +34,14 @@ class ProductType extends AbstractType
             ->add('stock', IntegerType::class)
             ->add('imageUrl', TextType::class, [
                 'label' => 'Image address',
-                'help' => 'A full web address, or a path such as /images/products/ceramic-mug.svg',
+                'help' => 'A full web address, or a path such as /images/products/ceramic-mug.webp',
+            ])
+            ->add('photographer', TextType::class, ['required' => false])
+            ->add('photoUrl', UrlType::class, [
+                'label' => 'Photo source',
+                'required' => false,
+                'default_protocol' => null,
+                'help' => 'The page where the photo was published.',
             ])
             ->add('category', EntityType::class, [
                 'class' => Category::class,

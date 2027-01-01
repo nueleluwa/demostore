@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Photo credits{% endblock %}
+
+{% block body %}
+    <h1>Photo credits</h1>
+    <p>Thank you to the photographers whose work appears in the shop. The photos that came with the shop are from <a href="https://stocksnap.io">StockSnap</a>, shared under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>, which lets anyone use them. We cropped and resized them.</p>
+
+    <ul class="credits">
+        {% for product in products %}
+            <li>
+                <img src="{{ product.imageUrl }}" alt="" loading="lazy">
+                <div>
+                    <strong>{{ product.photographer }}</strong><br>
+                    <a href="{{ path('app_product_show', {slug: product.slug}) }}">{{ product.name }}</a>
+                    {% if product.photoUrl %}<br><a href="{{ product.photoUrl }}">Original photo<span class="visually-hidden"> for {{ product.name }}</span> <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endif %}
+                </div>
+            </li>
+        {% else %}
+            <li>No photo credits yet.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

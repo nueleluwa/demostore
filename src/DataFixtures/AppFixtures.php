@@ -61,6 +61,8 @@ class AppFixtures extends Fixture
                     ['Up to 30 hours on one charge', 'Folds flat for travel', 'Built-in microphone for calls'],
                     2500000,
                     15,
+                    'Álvaro Bernal',
+                    'https://stocksnap.io/photo/headphones-audio-WM2HLLDW0K',
                 ],
                 [
                     'Bluetooth Speaker',
@@ -68,6 +70,8 @@ class AppFixtures extends Fixture
                     ['Up to 12 hours on one charge', 'Splash resistant', 'Pairs with two phones'],
                     1800000,
                     20,
+                    'Matthew Henry',
+                    'https://stocksnap.io/photo/pink-bluetooth-ITH1A9090C',
                 ],
                 [
                     'Smart Watch',
@@ -75,6 +79,8 @@ class AppFixtures extends Fixture
                     ['Step and sleep tracking', 'Shows calls and messages', 'Up to 5 days on one charge'],
                     4200000,
                     8,
+                    'One Idea LLC',
+                    'https://stocksnap.io/photo/apple-watch-6EMBFCXU0J',
                 ],
             ],
             'Clothing' => [
@@ -84,6 +90,8 @@ class AppFixtures extends Fixture
                     ['100% cotton', 'Regular fit', 'Machine washable'],
                     750000,
                     40,
+                    'Beauty and Fashion',
+                    'https://stocksnap.io/photo/glasses-elegant-QAVOAYHX8D',
                 ],
                 [
                     'Denim Jacket',
@@ -91,6 +99,8 @@ class AppFixtures extends Fixture
                     ['Heavy cotton denim', 'Two chest pockets', 'Double-stitched seams'],
                     1950000,
                     12,
+                    'Benjamin Voros',
+                    'https://stocksnap.io/photo/blue-denim-UMLWILXWPK',
                 ],
                 [
                     'Running Sneakers',
@@ -98,6 +108,8 @@ class AppFixtures extends Fixture
                     ['Cushioned sole', 'Breathable upper', 'Grips on wet ground'],
                     3100000,
                     18,
+                    'Healthy Living',
+                    'https://stocksnap.io/photo/woman-stretch-WPBAJMIYIC',
                 ],
             ],
             'Books' => [
@@ -107,6 +119,8 @@ class AppFixtures extends Fixture
                     ['For complete beginners', 'An exercise in every chapter', 'Paperback, 320 pages'],
                     550000,
                     30,
+                    'Luca Bravo',
+                    'https://stocksnap.io/photo/computer-keyboard-A28WZDTYEY',
                 ],
                 [
                     'The Art of Cooking',
@@ -114,6 +128,8 @@ class AppFixtures extends Fixture
                     ['80 recipes', 'Most ready in 30 minutes', 'Paperback, 210 pages'],
                     480000,
                     25,
+                    'Healthy Living',
+                    'https://stocksnap.io/photo/cooking-ingredients-X5CYVCDCDD',
                 ],
                 [
                     'African Folk Tales',
@@ -121,6 +137,8 @@ class AppFixtures extends Fixture
                     ['24 short stories', 'Good for reading aloud', 'Hardback, 160 pages'],
                     390000,
                     35,
+                    'Suzy Hazelwood',
+                    'https://stocksnap.io/photo/teacup-teacups-TTOEJQHHZ1',
                 ],
             ],
             'Homeware' => [
@@ -130,6 +148,8 @@ class AppFixtures extends Fixture
                     ['Holds 350 ml', 'Microwave safe', 'Dishwasher safe'],
                     250000,
                     60,
+                    'Healthy Living',
+                    'https://stocksnap.io/photo/coffee-pen-2XLHY4WPE8',
                 ],
                 [
                     'Table Lamp',
@@ -137,6 +157,8 @@ class AppFixtures extends Fixture
                     ['Warm white bulb included', '1.5 metre cable', 'Steady, weighted base'],
                     900000,
                     14,
+                    'Eneida Nieves',
+                    'https://stocksnap.io/photo/black-lamp-G8H5ZG3PAN',
                 ],
                 [
                     'Throw Pillow',
@@ -144,6 +166,8 @@ class AppFixtures extends Fixture
                     ['45 by 45 cm', 'Removable, washable cover', 'Inner pillow included'],
                     420000,
                     22,
+                    'Kristin Hardwick',
+                    'https://stocksnap.io/photo/couch-furniture-TQNWBTLHLY',
                 ],
             ],
         ];
@@ -158,7 +182,7 @@ class AppFixtures extends Fixture
             $category->setIcon($icons[$categoryName]);
             $manager->persist($category);
 
-            foreach ($products as [$name, $description, $features, $price, $stock]) {
+            foreach ($products as [$name, $description, $features, $price, $stock, $photographer, $photoUrl]) {
                 $slug = $this->slugger->slug($name)->lower();
 
                 $product = new Product();
@@ -168,7 +192,9 @@ class AppFixtures extends Fixture
                 $product->setFeatures(implode("\n", $features));
                 $product->setPrice($price);
                 $product->setStock($stock);
-                $product->setImageUrl('/images/products/' . $slug . '.svg');
+                $product->setImageUrl('/images/products/' . $slug . '.webp');
+                $product->setPhotographer($photographer);
+                $product->setPhotoUrl($photoUrl);
                 $product->setCategory($category);
                 $manager->persist($product);
                 $created[$name] = $product;

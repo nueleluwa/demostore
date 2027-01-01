@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\ContactMessage;
 use App\Form\ContactType;
+use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,6 +17,14 @@ class PageController extends AbstractController
     public function about(): Response
     {
         return $this->render('page/about.html.twig');
+    }
+
+    #[Route('/photo-credits', name: 'app_photo_credits', methods: ['GET'])]
+    public function photoCredits(ProductRepository $productRepository): Response
+    {
+        return $this->render('page/photo_credits.html.twig', [
+            'products' => $productRepository->findWithPhotoCredit(),
+        ]);
     }
 
     #[Route('/contact', name: 'app_contact', methods: ['GET', 'POST'])]
