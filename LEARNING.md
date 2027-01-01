@@ -459,7 +459,7 @@ Add "Previous" and "Next" links to `_pagination.html.twig`.
 
 ### What we built and why
 
-The made-up brand, Ojalane, takes its name from "ọjà", the Yoruba word for market. The look comes from adire, a Yoruba indigo-dyed cloth: deep indigo, a drawn pattern and one marigold accent.
+The made-up brand, Ojalane, takes its name from "ọjà", the Yoruba word for market. The pattern comes from adire, a Yoruba indigo-dyed cloth, and the colours from a market stall: greens, parchment and brick red. They started from this [palette on coolors.co](https://coolors.co/palette/386641-6a994e-a7c957-f2e8cf-bc4749).
 
 ### Key files
 
@@ -470,11 +470,12 @@ The made-up brand, Ojalane, takes its name from "ọjà", the Yoruba word for ma
 
 ### Key concepts
 
-1. **CSS variables** such as `--indigo` name a colour once. Change it in one place and the whole shop follows.
-2. **Customise, do not fight.** Bootstrap buttons read their colours from variables, so we set those instead of overriding many rules.
-3. **Partials** keep repeated HTML in one file.
-4. **Accessibility basics:** every field has a label, keyboard focus is visible, there is a "Skip to content" link, and status is written in words as well as colour.
-5. **Small screens first to check.** Wide tables scroll inside `.table-responsive` so the page itself does not.
+1. **CSS variables** such as `--brand` name a colour once, by its job and not its shade. The shop was first indigo. Changing it to green meant editing the values at the top of `app.css`, plus the drawings, which hold their own colours.
+2. **Contrast.** A pretty palette is not automatically readable. Lime on white is too faint for text, so lime is only used behind dark text or as decoration.
+3. **Customise, do not fight.** Bootstrap buttons read their colours from variables, so we set those instead of overriding many rules.
+4. **Partials** keep repeated HTML in one file.
+5. **Accessibility basics:** every field has a label, keyboard focus is visible, there is a "Skip to content" link, and status is written in words as well as colour.
+6. **Small screens first to check.** Wide tables scroll inside `.table-responsive` so the page itself does not.
 
 ### Try it yourself
 
