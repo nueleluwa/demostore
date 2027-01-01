@@ -3,7 +3,13 @@
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block body %}
-    <p><a href="{{ path('app_home') }}">Back to products</a></p>
+    <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_products') }}">Products</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_products', {category: product.category.slug}) }}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
 
     <div class="row g-4 g-lg-5">
         <div class="col-md-6">
@@ -11,28 +17,45 @@
         </div>
         <div class="col-md-6">
             <h1>{{ product.name }}</h1>
-            <p><a href="{{ path('app_home', {category: product.category.slug}) }}">{{ product.category.name }}</a></p>
+            {% if averageRating %}
+                <p><a href="#reviews"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ averageRating|number_format(1) }} out of 5, from {{ reviews|length }} {{ reviews|length == 1 ? 'review' : 'reviews' }}</a></p>
+            {% endif %}
             <p class="price h2">{{ product.price|money }}</p>
             <p>{{ product.description }}</p>
-            <p>{{ product.stock > 0 ? product.stock ~ ' in stock' : 'Out of stock' }}</p>
+            <p><i class="bi bi-{{ product.stock > 0 ? 'check-circle' : 'x-circle' }}" aria-hidden="true"></i> {{ product.stock > 0 ? product.stock ~ ' in stock' : 'Out of stock' }}</p>
 
             {% if product.stock > 0 %}
                 <form method="post" action="{{ path('app_cart_add', {id: product.id}) }}" class="d-flex gap-2">
                     <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
                     <label class="visually-hidden" for="quantity">Quantity</label>
                     <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control quantity">
-                    <button class="btn btn-primary" type="submit">Add to cart</button>
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-cart-plus" aria-hidden="true"></i> Add to cart</button>
                 </form>
+            {% endif %}
+
+            {% if product.featureList %}
+                <h2 class="h5 mt-4">Features</h2>
+                <ul class="icon-list">
+                    {% for feature in product.featureList %}
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> <span>{{ feature }}</span></li>
+                    {% endfor %}
+                </ul>
             {% endif %}
         </div>
     </div>
 
-    <section class="row g-4 g-lg-5 mt-3">
+    <section class="panel mt-4 mt-lg-5">
+        <h2 class="h5">Buying from Ojalane</h2>
+        <ul class="icon-list icon-list-row mb-0">
+            <li><i class="bi bi-cash-coin" aria-hidden="true"></i> <span>The price shown is all you pay.</span></li>
+            <li><i class="bi bi-box-seam" aria-hidden="true"></i> <span>Follow your order from your account.</span></li>
+            <li><i class="bi bi-credit-card" aria-hidden="true"></i> <span>Payment is a demo. No card needed.</span></li>
+        </ul>
+    </section>
+
+    <section class="row g-4 g-lg-5 mt-3" id="reviews">
         <div class="col-md-7">
             <h2>Reviews</h2>
-            {% if averageRating %}
-                <p>{{ averageRating|number_format(1) }} out of 5, from {{ reviews|length }} {{ reviews|length == 1 ? 'review' : 'reviews' }}</p>
-            {% endif %}
 
             {% for review in reviews %}
                 <article class="review">
@@ -72,4 +95,15 @@
             {% endif %}
         </div>
     </section>
+
+    {% if related %}
+        <section class="mt-5">
+            <h2>More in {{ product.category.name }}</h2>
+            <div class="row g-3 g-lg-4">
+                {% for item in related %}
+                    <div class="col-6 col-lg-3">{{ include('product/_card.html.twig', {product: item}) }}</div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 {% endblock %}

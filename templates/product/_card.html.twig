@@ -1,0 +1,18 @@
+<article class="product-card">
+    <img src="{{ product.imageUrl }}" alt="">
+    <div class="product-card-body">
+        <p class="product-category"><i class="bi bi-{{ product.category.icon }}" aria-hidden="true"></i> {{ product.category.name }}</p>
+        <h3><a href="{{ path('app_product_show', {slug: product.slug}) }}">{{ product.name }}</a></h3>
+        <div class="product-card-foot">
+            <span class="price">{{ product.price|money }}</span>
+            {% if product.stock > 0 %}
+                <form method="post" action="{{ path('app_cart_add', {id: product.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                    <button class="card-add" type="submit" aria-label="Add {{ product.name }} to cart"><i class="bi bi-cart-plus" aria-hidden="true"></i></button>
+                </form>
+            {% else %}
+                <span class="text-danger">Out of stock</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

@@ -1,6 +1,6 @@
-<form method="get" action="{{ path('app_home') }}" role="search" class="d-flex gap-2">
+<form method="get" action="{{ path('app_products') }}" role="search" class="d-flex gap-2">
     {% if currentCategory %}<input type="hidden" name="category" value="{{ currentCategory.slug }}">{% endif %}
     <label class="visually-hidden" for="search">Search products</label>
     <input class="form-control" type="search" id="search" name="q" value="{{ search }}" placeholder="Search products">
-    <button class="btn {{ button }}" type="submit">Search</button>
+    <button class="btn {{ button }}" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
 </form>

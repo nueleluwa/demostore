@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = search ? 'Results for “' ~ search ~ '”' : (currentCategory ? currentCategory.name : 'All products') %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block body %}
+    <h1>{{ heading }}</h1>
+    <p>{{ products|length }} {{ products|length == 1 ? 'product' : 'products' }}</p>
+
+    <div class="mb-3">{{ include('product/_search.html.twig', {button: 'btn-primary'}) }}</div>
+
+    <nav class="category-nav mb-4" aria-label="Filter by category">
+        <a class="btn {{ currentCategory ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ path('app_products', search ? {q: search} : {}) }}">All</a>
+        {% for category in shop_categories() %}
+            <a class="btn {{ currentCategory == category ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path('app_products', {category: category.slug}|merge(search ? {q: search} : {})) }}"><i class="bi bi-{{ category.icon }}" aria-hidden="true"></i> {{ category.name }}</a>
+        {% endfor %}
+    </nav>
+
+    <h2 class="visually-hidden">Products</h2>
+    <div class="row g-3 g-lg-4">
+        {% for product in products %}
+            <div class="col-6 col-lg-4">{{ include('product/_card.html.twig') }}</div>
+        {% else %}
+            <div class="empty">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <p>No products match. Try another word or another category.</p>
+                <a class="btn btn-primary" href="{{ path('app_products') }}">See all products</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {{ include('_pagination.html.twig', {route: 'app_products', params: (currentCategory ? {category: currentCategory.slug} : {})|merge(search ? {q: search} : {})}) }}
+{% endblock %}

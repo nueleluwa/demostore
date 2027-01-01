@@ -55,42 +55,117 @@ class AppFixtures extends Fixture
     {
         $catalog = [
             'Electronics' => [
-                ['Wireless Headphones', 'Soft ear cups and a battery that lasts all day.', 2500000, 15],
-                ['Bluetooth Speaker', 'Small speaker with a big sound for your room.', 1800000, 20],
-                ['Smart Watch', 'Track your steps and read messages on your wrist.', 4200000, 8],
+                [
+                    'Wireless Headphones',
+                    'Soft ear cups and a battery that lasts all day. They fold flat, so they slip into a bag without a case.',
+                    ['Up to 30 hours on one charge', 'Folds flat for travel', 'Built-in microphone for calls'],
+                    2500000,
+                    15,
+                ],
+                [
+                    'Bluetooth Speaker',
+                    'A small speaker with a big sound for your room. Pair it with your phone once and it remembers you.',
+                    ['Up to 12 hours on one charge', 'Splash resistant', 'Pairs with two phones'],
+                    1800000,
+                    20,
+                ],
+                [
+                    'Smart Watch',
+                    'Track your steps and read messages on your wrist. The screen stays clear in bright sun.',
+                    ['Step and sleep tracking', 'Shows calls and messages', 'Up to 5 days on one charge'],
+                    4200000,
+                    8,
+                ],
             ],
             'Clothing' => [
-                ['Cotton Shirt', 'A light shirt made from pure cotton.', 750000, 40],
-                ['Denim Jacket', 'A classic blue jacket for cool evenings.', 1950000, 12],
-                ['Running Sneakers', 'Comfortable shoes for walking and running.', 3100000, 18],
+                [
+                    'Cotton Shirt',
+                    'A light shirt made from pure cotton. It breathes well on hot days and gets softer with each wash.',
+                    ['100% cotton', 'Regular fit', 'Machine washable'],
+                    750000,
+                    40,
+                ],
+                [
+                    'Denim Jacket',
+                    'A classic blue jacket for cool evenings. The stitching is doubled where jackets usually wear out.',
+                    ['Heavy cotton denim', 'Two chest pockets', 'Double-stitched seams'],
+                    1950000,
+                    12,
+                ],
+                [
+                    'Running Sneakers',
+                    'Comfortable shoes for walking and running. The upper lets air through and the sole grips wet ground.',
+                    ['Cushioned sole', 'Breathable upper', 'Grips on wet ground'],
+                    3100000,
+                    18,
+                ],
             ],
             'Books' => [
-                ['Learning PHP', 'A friendly first book about PHP.', 550000, 30],
-                ['The Art of Cooking', 'Simple recipes for busy people.', 480000, 25],
-                ['African Folk Tales', 'Short stories to read with your family.', 390000, 35],
+                [
+                    'Learning PHP',
+                    'A friendly first book about PHP. Short chapters take you from your first line of code to a small website.',
+                    ['For complete beginners', 'An exercise in every chapter', 'Paperback, 320 pages'],
+                    550000,
+                    30,
+                ],
+                [
+                    'The Art of Cooking',
+                    'Simple recipes for busy people. Most use ingredients you can find at any market.',
+                    ['80 recipes', 'Most ready in 30 minutes', 'Paperback, 210 pages'],
+                    480000,
+                    25,
+                ],
+                [
+                    'African Folk Tales',
+                    'Short stories to read with your family. Each one is about the right length for bedtime.',
+                    ['24 short stories', 'Good for reading aloud', 'Hardback, 160 pages'],
+                    390000,
+                    35,
+                ],
             ],
-            'Home' => [
-                ['Ceramic Mug', 'A strong mug for your morning tea.', 250000, 60],
-                ['Table Lamp', 'Warm light for your desk or bedside.', 900000, 14],
-                ['Throw Pillow', 'A soft pillow that brightens any chair.', 420000, 22],
+            'Homeware' => [
+                [
+                    'Ceramic Mug',
+                    'A strong mug for your morning tea. The wide handle fits a whole hand, even a big one.',
+                    ['Holds 350 ml', 'Microwave safe', 'Dishwasher safe'],
+                    250000,
+                    60,
+                ],
+                [
+                    'Table Lamp',
+                    'Warm light for your desk or bedside. The heavy base keeps it steady on a crowded table.',
+                    ['Warm white bulb included', '1.5 metre cable', 'Steady, weighted base'],
+                    900000,
+                    14,
+                ],
+                [
+                    'Throw Pillow',
+                    'A soft pillow that brightens any chair. The cover zips off when it needs a wash.',
+                    ['45 by 45 cm', 'Removable, washable cover', 'Inner pillow included'],
+                    420000,
+                    22,
+                ],
             ],
         ];
 
+        $icons = ['Electronics' => 'headphones', 'Clothing' => 'handbag', 'Books' => 'book', 'Homeware' => 'house-door'];
         $created = [];
 
         foreach ($catalog as $categoryName => $products) {
             $category = new Category();
             $category->setName($categoryName);
             $category->setSlug($this->slugger->slug($categoryName)->lower());
+            $category->setIcon($icons[$categoryName]);
             $manager->persist($category);
 
-            foreach ($products as [$name, $description, $price, $stock]) {
+            foreach ($products as [$name, $description, $features, $price, $stock]) {
                 $slug = $this->slugger->slug($name)->lower();
 
                 $product = new Product();
                 $product->setName($name);
                 $product->setSlug($slug);
                 $product->setDescription($description);
+                $product->setFeatures(implode("\n", $features));
                 $product->setPrice($price);
                 $product->setStock($stock);
                 $product->setImageUrl('/images/products/' . $slug . '.svg');

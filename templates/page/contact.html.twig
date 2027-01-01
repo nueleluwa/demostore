@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact{% endblock %}
+
+{% block body %}
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-7">
+            <h1>Contact us</h1>
+            <p>Ask about a product or an order. If it is about an order, include the order number.</p>
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button class="btn btn-primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Send message</button>
+            {{ form_end(form) }}
+        </div>
+        <div class="col-lg-5">
+            <div class="panel">
+                <h2 class="h4">Before you write</h2>
+                <ul class="icon-list mb-0">
+                    <li><i class="bi bi-box-seam" aria-hidden="true"></i> <span>You can check an order yourself in <a href="{{ path('app_account_orders') }}">My orders</a>.</span></li>
+                    <li><i class="bi bi-envelope" aria-hidden="true"></i> <span>Messages are saved for the shop admin to read. No email is sent.</span></li>
+                    <li><i class="bi bi-shield-lock" aria-hidden="true"></i> <span>This is a practice shop, so please do not send anything private.</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}

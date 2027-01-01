@@ -15,6 +15,6 @@
         </form>
     {% else %}
         <a class="btn btn-primary" href="{{ path('app_account_order', {id: order.id}) }}">View my order</a>
-        <a class="btn btn-link" href="{{ path('app_home') }}">Continue shopping</a>
+        <a class="btn btn-link" href="{{ path('app_products') }}">Continue shopping</a>
     {% endif %}
 {% endblock %}

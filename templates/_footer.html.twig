@@ -1,5 +1,39 @@
 <footer class="site-footer">
     <div class="container">
-        <p><strong>Ojalane is a made-up shop.</strong> It is a teaching example built with AI assistance, and it must not be submitted as coursework. Payments are pretend and nothing is delivered.</p>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <p class="footer-brand">Ojalane</p>
+                <p>Everyday goods with every price in naira. The name comes from ọjà, the Yoruba word for market.</p>
+            </div>
+            <nav class="col-6 col-lg-3" aria-labelledby="footer-shop">
+                <h2 id="footer-shop">Shop</h2>
+                <ul>
+                    <li><a href="{{ path('app_products') }}">All products</a></li>
+                    {% for category in shop_categories() %}
+                        <li><a href="{{ path('app_products', {category: category.slug}) }}">{{ category.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </nav>
+            <nav class="col-6 col-lg-3" aria-labelledby="footer-help">
+                <h2 id="footer-help">Help</h2>
+                <ul>
+                    <li><a href="{{ path('app_contact') }}">Contact us</a></li>
+                    <li><a href="{{ path('app_account_orders') }}">Your orders</a></li>
+                    <li><span>Delivery</span></li>
+                    <li><span>Returns</span></li>
+                    <li><span>Common questions</span></li>
+                </ul>
+            </nav>
+            <nav class="col-6 col-lg-2" aria-labelledby="footer-company">
+                <h2 id="footer-company">Company</h2>
+                <ul>
+                    <li><a href="{{ path('app_about') }}">About Ojalane</a></li>
+                    <li><span>Careers</span></li>
+                    <li><span>Privacy</span></li>
+                    <li><span>Terms</span></li>
+                </ul>
+            </nav>
+        </div>
+        <p class="footer-note">&copy; {{ 'now'|date('Y') }} Ojalane, a made-up shop. This is a teaching example built with AI assistance, and it must not be submitted as coursework. Payments are pretend and nothing is delivered.</p>
     </div>
 </footer>

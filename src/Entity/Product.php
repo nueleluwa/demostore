@@ -27,6 +27,10 @@ class Product
     #[Assert\NotBlank]
     private ?string $description = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 2000)]
+    private ?string $features = null;
+
     #[ORM\Column]
     #[Assert\NotNull]
     #[Assert\Positive]
@@ -86,6 +90,25 @@ class Product
         $this->description = $description;
 
         return $this;
+    }
+
+    public function getFeatures(): ?string
+    {
+        return $this->features;
+    }
+
+    public function setFeatures(?string $features): static
+    {
+        $this->features = $features;
+
+        return $this;
+    }
+
+    public function getFeatureList(): array
+    {
+        $lines = array_map('trim', explode("\n", (string) $this->features));
+
+        return array_values(array_filter($lines, fn (string $line) => $line !== ''));
     }
 
     public function getPrice(): ?int

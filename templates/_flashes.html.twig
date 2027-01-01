@@ -1,5 +1,8 @@
+{% set icons = {success: 'check-circle', warning: 'exclamation-triangle', danger: 'x-circle'} %}
 {% for type, messages in app.flashes %}
     {% for message in messages %}
-        <div class="alert alert-{{ type }}">{{ message }}</div>
+        <div class="container pt-3">
+            <div class="alert alert-{{ type }} mb-0" role="status"><i class="bi bi-{{ icons[type] ?? 'info-circle' }}" aria-hidden="true"></i> {{ message }}</div>
+        </div>
     {% endfor %}
 {% endfor %}

@@ -50,10 +50,23 @@ h1 { letter-spacing: -0.02em; }
     --bs-btn-font-weight: 600;
 }
 
+.btn { white-space: nowrap; }
+
 .site-nav { border-bottom: 1px solid var(--line); background: #fff; }
 .site-nav .navbar-brand { color: var(--indigo); font-size: 1.6rem; letter-spacing: -0.03em; }
-.site-nav .nav-link { color: var(--ink); }
-.site-nav .badge { background: var(--marigold); color: var(--ink); }
+.site-nav .nav-link { padding: .65rem .9rem; color: var(--ink); }
+.site-nav .nav-link:hover, .site-nav .nav-link.active { color: var(--indigo); }
+.site-nav .nav-link.active { font-weight: 600; text-decoration: underline; text-decoration-color: var(--marigold); text-decoration-thickness: 3px; text-underline-offset: .4em; }
+.nav-actions { display: flex; gap: .25rem; }
+.icon-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .6rem; border: 0; border-radius: .5rem; background: none; color: var(--ink); text-decoration: none; }
+.icon-button:hover { background: var(--mist); color: var(--indigo); }
+.icon-button .bi { font-size: 1.35rem; line-height: 1; }
+.icon-button .badge { position: absolute; top: 0; right: 0; background: var(--marigold); color: var(--ink); }
+
+.dropdown-menu { --bs-dropdown-link-active-bg: var(--indigo); --bs-dropdown-link-hover-bg: var(--mist); --bs-dropdown-padding-y: .5rem; }
+.dropdown-item { padding-block: .6rem; }
+.dropdown-item .bi { margin-right: .5rem; color: var(--indigo); }
+.dropdown-item:active .bi { color: #fff; }
 
 .hero { background: var(--indigo) url("../images/adire.svg"); color: #fff; overflow: hidden; }
 .hero-panel { max-width: 42rem; padding: 3rem 3rem 3rem 0; background: var(--indigo); border-image: conic-gradient(var(--indigo) 0 0) fill 0 / 0 / 0 0 0 100vw; }
@@ -62,12 +75,47 @@ h1 { letter-spacing: -0.02em; }
 
 .category-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.product-card { position: relative; }
-.product-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; }
-.product-card h3 { margin: .9rem 0 .2rem; font-size: 1.15rem; }
+.section { margin-bottom: 4rem; }
+.section:last-child { margin-bottom: 1rem; }
+.section > h2, .section-head { margin-bottom: 1.25rem; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+.section-head h2 { margin: 0; }
+
+.category-tile { display: flex; align-items: center; gap: .9rem; height: 100%; padding: 1.1rem; border-radius: .5rem; background: var(--mist); color: var(--ink); font-weight: 600; text-decoration: none; }
+.category-tile .bi { color: var(--indigo); font-size: 1.75rem; line-height: 1; }
+.category-tile:hover { background: var(--indigo); color: #fff; }
+.category-tile:hover .bi { color: var(--marigold); }
+
+.product-card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: .5rem; }
+.product-card:hover { border-color: var(--indigo); }
+.product-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.product-card-body { display: flex; flex: 1; flex-direction: column; padding: .9rem; }
+.product-category { margin: 0 0 .35rem; font-size: .9rem; }
+.product-category .bi { margin-right: .15rem; color: var(--indigo); }
+.product-card h3 { margin: 0 0 .6rem; font-size: 1.1rem; }
 .product-card h3 a { color: inherit; text-decoration: none; }
 .product-card h3 a::after { content: ""; position: absolute; inset: 0; }
-.product-card:hover h3 a { text-decoration: underline; }
+.product-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem; margin-top: auto; }
+.card-add { position: relative; z-index: 1; width: 2.75rem; height: 2.75rem; border: 0; border-radius: .5rem; background: var(--mist); color: var(--indigo); font-size: 1.2rem; }
+.card-add:hover { background: var(--indigo); color: #fff; }
+
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem; }
+.promises .bi { color: var(--indigo); font-size: 1.75rem; }
+.promises p { margin: 0; }
+
+.icon-list { display: grid; gap: .6rem; padding: 0; list-style: none; }
+.icon-list li { display: flex; gap: .6rem; }
+.icon-list .bi { color: var(--indigo); }
+.icon-list-row { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+
+.empty { padding: 3rem 1rem; text-align: center; }
+.empty .bi { color: var(--indigo); font-size: 2.75rem; }
+
+.account-card { max-width: 30rem; margin: 0 auto; }
+.account-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; margin-block: 1.25rem; padding: .25rem; border-radius: .5rem; background: var(--mist); }
+.account-tabs .nav-link { border-radius: .375rem; color: var(--ink); font-weight: 600; text-align: center; }
+.account-tabs .nav-link.active { background: var(--indigo); color: #fff; }
+
 .price { font-variant-numeric: tabular-nums; }
 .product-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; }
 
@@ -92,8 +140,22 @@ h1 { letter-spacing: -0.02em; }
     --bs-pagination-active-border-color: var(--indigo);
 }
 
-.site-footer { margin-top: 3rem; padding: 2rem 0; background: var(--mist); }
-.site-footer p { max-width: 42rem; margin: 0; }
+.site-footer { margin-top: 3rem; padding: 3.5rem 0 2rem; background: var(--indigo-deep); color: #fff; }
+.site-footer h2 { font-size: 1.1rem; }
+.site-footer ul { margin: 0; padding: 0; list-style: none; }
+.site-footer li > * { display: inline-block; padding: .35rem 0; }
+.site-footer a { color: #fff; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer li span { color: #a9b0dc; }
+.footer-brand { margin-bottom: .5rem; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 1.6rem; font-weight: 700; }
+.footer-note { max-width: 46rem; margin: 2.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid #3a4284; font-size: .9rem; }
+
+@media (max-width: 991.98px) {
+    .site-nav .navbar-collapse { position: absolute; top: 100%; right: 0; left: 0; max-height: calc(100vh - 5rem); overflow-y: auto; border-bottom: 1px solid var(--line); background: #fff; box-shadow: 0 1rem 1.5rem rgb(23 29 87 / .18); }
+    .site-nav .navbar-nav { padding: .5rem .75rem 1rem; }
+    .site-nav .navbar-nav .dropdown-menu { border: 0; }
+    .site-nav .navbar-nav .nav-link { width: 100%; text-align: left; }
+}
 
 @media (max-width: 575.98px) {
     .hero { padding-bottom: 5rem; background-position: 0 bottom; }

@@ -6,7 +6,11 @@
     <h1>My orders</h1>
 
     {% if orders is empty %}
-        <p>You have no orders yet. <a href="{{ path('app_home') }}">Start shopping</a></p>
+        <div class="empty">
+            <i class="bi bi-box-seam" aria-hidden="true"></i>
+            <p>You have no orders yet.</p>
+            <a class="btn btn-primary" href="{{ path('app_products') }}">Start shopping</a>
+        </div>
     {% else %}
         <div class="table-responsive">
         <table class="table">

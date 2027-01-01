@@ -20,6 +20,11 @@ class ProductType extends AbstractType
         $builder
             ->add('name', TextType::class)
             ->add('description', TextareaType::class)
+            ->add('features', TextareaType::class, [
+                'required' => false,
+                'help' => 'Write one feature on each line.',
+                'attr' => ['rows' => 4],
+            ])
             ->add('price', MoneyType::class, [
                 'currency' => 'NGN',
                 'divisor' => 100,

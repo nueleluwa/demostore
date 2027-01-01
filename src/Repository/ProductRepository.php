@@ -38,4 +38,30 @@ class ProductRepository extends ServiceEntityRepository
 
         return new Paginator($queryBuilder);
     }
+
+    public function findNewest(int $limit): array
+    {
+        return $this->createQueryBuilder('p')
+            ->addSelect('c')
+            ->join('p.category', 'c')
+            ->orderBy('p.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findRelated(Product $product, int $limit): array
+    {
+        return $this->createQueryBuilder('p')
+            ->addSelect('c')
+            ->join('p.category', 'c')
+            ->andWhere('p.category = :category')
+            ->andWhere('p != :product')
+            ->setParameter('category', $product->getCategory())
+            ->setParameter('product', $product)
+            ->orderBy('p.name', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }

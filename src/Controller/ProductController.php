@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\Product;
 use App\Entity\Review;
 use App\Form\ReviewType;
+use App\Repository\CategoryRepository;
+use App\Repository\ProductRepository;
 use App\Repository\ReviewRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -17,8 +19,39 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class ProductController extends AbstractController
 {
-    public function __construct(private ReviewRepository $reviewRepository)
+    private const PRODUCTS_PER_PAGE = 6;
+
+    public function __construct(
+        private ReviewRepository $reviewRepository,
+        private ProductRepository $productRepository,
+    ) {
+    }
+
+    #[Route('/products', name: 'app_products', methods: ['GET'])]
+    public function index(Request $request, CategoryRepository $categoryRepository): Response
     {
+        $category = null;
+        $categorySlug = $request->query->getString('category');
+
+        if ($categorySlug !== '') {
+            $category = $categoryRepository->findOneBy(['slug' => $categorySlug]);
+
+            if (!$category) {
+                throw $this->createNotFoundException('Category not found.');
+            }
+        }
+
+        $page = max(1, $request->query->getInt('page', 1));
+        $search = trim($request->query->getString('q'));
+        $products = $this->productRepository->findPage($category, $search, $page, self::PRODUCTS_PER_PAGE);
+
+        return $this->render('product/index.html.twig', [
+            'products' => $products,
+            'currentCategory' => $category,
+            'search' => $search,
+            'page' => $page,
+            'pageCount' => (int) ceil(count($products) / self::PRODUCTS_PER_PAGE),
+        ]);
     }
 
     #[Route('/product/{slug}', name: 'app_product_show', methods: ['GET'])]
@@ -67,6 +100,7 @@ class ProductController extends AbstractController
 
         return $this->render('product/show.html.twig', [
             'product' => $product,
+            'related' => $this->productRepository->findRelated($product, 4),
             'reviews' => $reviews,
             'averageRating' => $ratings ? array_sum($ratings) / count($ratings) : null,
             'reviewForm' => $form,

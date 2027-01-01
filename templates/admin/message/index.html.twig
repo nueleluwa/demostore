@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block body %}
+    <h1>Messages</h1>
+
+    {% for message in messages %}
+        <article class="review">
+            <p class="mb-1"><strong>{{ message.name }}</strong> <a href="mailto:{{ message.email|e('url') }}">{{ message.email }}</a></p>
+            <p class="mb-1">{{ message.message|nl2br }}</p>
+            <small>{{ message.createdAt|date('d M Y H:i') }}</small>
+        </article>
+    {% else %}
+        <div class="empty">
+            <i class="bi bi-envelope-open" aria-hidden="true"></i>
+            <p>No messages yet. They arrive here from the contact page.</p>
+        </div>
+    {% endfor %}
+
+    {{ include('_pagination.html.twig', {route: 'app_admin_message_index'}) }}
+{% endblock %}
