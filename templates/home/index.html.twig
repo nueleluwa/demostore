@@ -1,43 +1,53 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ currentCategory ? currentCategory.name : 'All products' }}{% endblock %}
+{% set filtered = currentCategory or search or page > 1 %}
+{% set heading = search ? 'Results for “' ~ search ~ '”' : (currentCategory ? currentCategory.name : 'All products') %}
 
-{% block body %}
-    <h1 class="mb-3">{{ currentCategory ? currentCategory.name : 'All products' }}</h1>
+{% block title %}{{ heading }}{% endblock %}
 
-    <div class="mb-4">
-        <a class="btn btn-sm {{ currentCategory ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ path('app_home') }}">All</a>
-        {% for category in categories %}
-            <a class="btn btn-sm {{ currentCategory == category ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path('app_home', {category: category.slug}) }}">{{ category.name }}</a>
-        {% endfor %}
-    </div>
-
-    <div class="row g-4">
-        {% for product in products %}
-            <div class="col-sm-6 col-lg-4">
-                <div class="card h-100">
-                    <img src="{{ product.imageUrl }}" class="card-img-top" alt="{{ product.name }}">
-                    <div class="card-body">
-                        <h2 class="h5 card-title">{{ product.name }}</h2>
-                        <p class="card-text">{{ product.price|money }}</p>
-                        <a href="{{ path('app_product_show', {slug: product.slug}) }}" class="btn btn-primary">View</a>
-                    </div>
+{% block hero %}
+    {% if not filtered %}
+        <section class="hero">
+            <div class="container">
+                <div class="hero-panel">
+                    <h1>Good things for ordinary days</h1>
+                    <p>Headphones, shirts, storybooks and mugs, with every price in naira.</p>
+                    {{ include('home/_search.html.twig', {button: 'btn-accent'}) }}
                 </div>
             </div>
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {% if filtered %}
+        <h1 class="mb-3">{{ heading }}</h1>
+        <div class="mb-4">{{ include('home/_search.html.twig', {button: 'btn-primary'}) }}</div>
+    {% else %}
+        <h2 class="mb-3">{{ heading }}</h2>
+    {% endif %}
+
+    <nav class="category-nav mb-4" aria-label="Categories">
+        <a class="btn {{ currentCategory ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ path('app_home', search ? {q: search} : {}) }}">All</a>
+        {% for category in categories %}
+            <a class="btn {{ currentCategory == category ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path('app_home', {category: category.slug}|merge(search ? {q: search} : {})) }}">{{ category.name }}</a>
+        {% endfor %}
+    </nav>
+
+    <div class="row g-4 gy-5">
+        {% for product in products %}
+            <div class="col-6 col-lg-4">
+                <article class="product-card">
+                    <img src="{{ product.imageUrl }}" alt="">
+                    <h3><a href="{{ path('app_product_show', {slug: product.slug}) }}">{{ product.name }}</a></h3>
+                    <p class="price mb-0">{{ product.price|money }}</p>
+                    {% if product.stock == 0 %}<p class="text-danger mb-0">Out of stock</p>{% endif %}
+                </article>
+            </div>
         {% else %}
-            <p>No products found.</p>
+            <p>No products match. Try another word, or <a href="{{ path('app_home') }}">see all products</a>.</p>
         {% endfor %}
     </div>
 
-    {% if pageCount > 1 %}
-        <nav class="mt-4">
-            <ul class="pagination">
-                {% for number in 1..pageCount %}
-                    <li class="page-item {{ number == page ? 'active' : '' }}">
-                        <a class="page-link" href="{{ path('app_home', {category: currentCategory ? currentCategory.slug : null, page: number}) }}">{{ number }}</a>
-                    </li>
-                {% endfor %}
-            </ul>
-        </nav>
-    {% endif %}
+    {{ include('_pagination.html.twig', {route: 'app_home', params: (currentCategory ? {category: currentCategory.slug} : {})|merge(search ? {q: search} : {})}) }}
 {% endblock %}

@@ -17,6 +17,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class ProductController extends AbstractController
 {
+    private const PRODUCTS_PER_PAGE = 10;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ProductRepository $productRepository,
@@ -25,10 +27,15 @@ class ProductController extends AbstractController
     }
 
     #[Route('', name: 'app_admin_product_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $page = max(1, $request->query->getInt('page', 1));
+        $products = $this->productRepository->findPage(null, '', $page, self::PRODUCTS_PER_PAGE);
+
         return $this->render('admin/product/index.html.twig', [
-            'products' => $this->productRepository->findBy([], ['name' => 'ASC']),
+            'products' => $products,
+            'page' => $page,
+            'pageCount' => (int) ceil(count($products) / self::PRODUCTS_PER_PAGE),
         ]);
     }
 

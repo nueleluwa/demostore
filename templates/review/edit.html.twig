@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit your review{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <p><a href="{{ path('app_product_show', {slug: review.product.slug}) }}">Back to {{ review.product.name }}</a></p>
+            <h1>Edit your review</h1>
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button class="btn btn-primary" type="submit">Save review</button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

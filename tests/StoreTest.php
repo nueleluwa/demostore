@@ -2,49 +2,15 @@
 
 namespace App\Tests;
 
-use App\DataFixtures\AppFixtures;
-use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\String\Slugger\SluggerInterface;
-
-class StoreTest extends WebTestCase
+class StoreTest extends StoreTestCase
 {
-    private KernelBrowser $client;
-
-    protected function setUp(): void
-    {
-        $this->client = static::createClient();
-
-        $container = static::getContainer();
-        $entityManager = $container->get(EntityManagerInterface::class);
-        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
-
-        $entityManager->getConfiguration()->setUseSchemaEditorApi(true);
-        $connection = $entityManager->getConnection();
-        $schemaTool = new SchemaTool($entityManager);
-        $connection->executeStatement('PRAGMA foreign_keys = OFF');
-        $schemaTool->dropDatabase();
-        $schemaTool->createSchema($metadata);
-        $connection->executeStatement('PRAGMA foreign_keys = ON');
-
-        $fixtures = new AppFixtures(
-            $container->get(UserPasswordHasherInterface::class),
-            $container->get(SluggerInterface::class),
-        );
-        $fixtures->load($entityManager);
-    }
-
     public function testHomePageLoads(): void
     {
         $this->client->request('GET', '/');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h1', 'All products');
-        $this->assertSelectorCount(6, '.card');
+        $this->assertSelectorTextContains('h2', 'All products');
+        $this->assertSelectorCount(6, '.product-card');
     }
 
     public function testProductCanBeAddedToCart(): void
@@ -60,11 +26,66 @@ class StoreTest extends WebTestCase
 
     public function testNormalUserCannotOpenAdmin(): void
     {
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'user@demo.test']);
-        $this->client->loginUser($user);
+        $this->logInAs('user@demo.test');
 
         $this->client->request('GET', '/admin/product');
 
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testSearchFindsMatchingProducts(): void
+    {
+        $this->client->request('GET', '/?q=MUG');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorCount(1, '.product-card');
+        $this->assertSelectorTextContains('.product-card', 'Ceramic Mug');
+    }
+
+    public function testAdminProductListHasPages(): void
+    {
+        $this->logInAs('admin@demo.test');
+        $this->client->request('GET', '/admin/product?page=2');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorCount(2, 'tbody tr');
+        $this->assertSelectorTextContains('.page-item.active', '2');
+    }
+
+    public function testVisitorCanSignUp(): void
+    {
+        $this->client->request('GET', '/register');
+        $this->client->submitForm('Create account', [
+            'registration[displayName]' => 'Bola',
+            'registration[email]' => 'bola@demo.test',
+            'registration[plainPassword][first]' => 'long-password',
+            'registration[plainPassword][second]' => 'long-password',
+        ]);
+        $this->client->followRedirect();
+
+        $this->assertSelectorTextContains('.alert-success', 'Your account is ready.');
+        $this->assertSelectorTextContains('.navbar', 'Log out');
+    }
+
+    public function testCustomerCanBuyAProduct(): void
+    {
+        $this->logInAs('user@demo.test');
+        $this->client->request('GET', '/product/ceramic-mug');
+        $this->client->submitForm('Add to cart', ['quantity' => 2]);
+        $this->client->request('GET', '/checkout');
+        $this->client->submitForm('Place order', [
+            'checkout[customerName]' => 'Tolu Example',
+            'checkout[address]' => '1 Example Street, Lagos',
+            'checkout[phone]' => '+234 800 000 0000',
+        ]);
+        $this->client->followRedirect();
+        $this->client->submitForm('Pay now (demo)');
+        $this->client->followRedirect();
+
+        $this->assertSelectorTextContains('.status', 'Paid');
+        $this->client->request('GET', '/account/orders');
+        $this->assertSelectorTextContains('tbody', '₦5,000.00');
+        $this->client->request('GET', '/product/ceramic-mug');
+        $this->assertSelectorTextContains('main', '58 in stock');
     }
 }

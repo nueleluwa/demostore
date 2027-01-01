@@ -2,7 +2,7 @@
     "name": "demo/store",
     "type": "project",
     "license": ["proprietary"],
-    "description": "A small demo online store built with Symfony",
+    "description": "Ojalane, a teaching example of an online shop built with Symfony",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {

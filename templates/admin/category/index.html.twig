@@ -6,9 +6,10 @@
     <h1>Manage categories</h1>
     <a class="btn btn-primary mb-3" href="{{ path('app_admin_category_new') }}">Add category</a>
 
+    <div class="table-responsive">
     <table class="table align-middle">
         <thead>
-            <tr><th>Name</th><th>Products</th><th></th></tr>
+            <tr><th>Name</th><th>Products</th><th><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
             {% for category in categories %}
@@ -21,8 +22,9 @@
                     </td>
                 </tr>
             {% else %}
-                <tr><td colspan="5">Nothing here yet.</td></tr>
+                <tr><td colspan="3">Nothing here yet.</td></tr>
             {% endfor %}
         </tbody>
     </table>
+    </div>
 {% endblock %}

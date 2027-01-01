@@ -5,24 +5,71 @@
 {% block body %}
     <p><a href="{{ path('app_home') }}">Back to products</a></p>
 
-    <div class="row g-4">
+    <div class="row g-4 g-lg-5">
         <div class="col-md-6">
-            <img src="{{ product.imageUrl }}" class="img-fluid rounded" alt="{{ product.name }}">
+            <img src="{{ product.imageUrl }}" class="product-photo" alt="{{ product.name }}">
         </div>
         <div class="col-md-6">
             <h1>{{ product.name }}</h1>
             <p><a href="{{ path('app_home', {category: product.category.slug}) }}">{{ product.category.name }}</a></p>
-            <p class="h3">{{ product.price|money }}</p>
+            <p class="price h2">{{ product.price|money }}</p>
             <p>{{ product.description }}</p>
             <p>{{ product.stock > 0 ? product.stock ~ ' in stock' : 'Out of stock' }}</p>
 
             {% if product.stock > 0 %}
                 <form method="post" action="{{ path('app_cart_add', {id: product.id}) }}" class="d-flex gap-2">
                     <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
-                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control w-auto">
+                    <label class="visually-hidden" for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control quantity">
                     <button class="btn btn-primary" type="submit">Add to cart</button>
                 </form>
             {% endif %}
         </div>
     </div>
+
+    <section class="row g-4 g-lg-5 mt-3">
+        <div class="col-md-7">
+            <h2>Reviews</h2>
+            {% if averageRating %}
+                <p>{{ averageRating|number_format(1) }} out of 5, from {{ reviews|length }} {{ reviews|length == 1 ? 'review' : 'reviews' }}</p>
+            {% endif %}
+
+            {% for review in reviews %}
+                <article class="review">
+                    <p class="mb-1">
+                        <strong>{{ review.author.displayName }}</strong>
+                        <span class="stars" role="img" aria-label="{{ review.rating }} out of 5">{% for star in 1..5 %}{{ star <= review.rating ? '★' : '☆' }}{% endfor %}</span>
+                    </p>
+                    <p class="mb-1">{{ review.comment|nl2br }}</p>
+                    <div class="d-flex align-items-center gap-3">
+                        <small>{{ review.createdAt|date('d M Y') }}</small>
+                        {% if is_granted('REVIEW_EDIT', review) %}
+                            <a href="{{ path('app_review_edit', {id: review.id}) }}">Edit</a>
+                        {% endif %}
+                        {% if is_granted('REVIEW_DELETE', review) %}
+                            <form method="post" action="{{ path('app_review_delete', {id: review.id}) }}" onsubmit="return confirm('Delete this review?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('review') }}">
+                                <button class="btn btn-link link-danger p-0" type="submit">Delete review</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <p>No reviews yet.</p>
+            {% endfor %}
+        </div>
+        <div class="col-md-5">
+            {% if reviewForm %}
+                <div class="panel">
+                    <h2 class="h4">Write a review</h2>
+                    {{ form_start(reviewForm) }}
+                        {{ form_widget(reviewForm) }}
+                        <button class="btn btn-primary" type="submit">Post review</button>
+                    {{ form_end(reviewForm) }}
+                </div>
+            {% elseif not app.user %}
+                <div class="panel"><a href="{{ path('app_login') }}">Log in</a> to write a review.</div>
+            {% endif %}
+        </div>
+    </section>
 {% endblock %}

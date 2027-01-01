@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Order;
 use App\Repository\OrderRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -13,11 +14,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class AccountController extends AbstractController
 {
+    private const ORDERS_PER_PAGE = 10;
+
     #[Route('', name: 'app_account_orders', methods: ['GET'])]
-    public function orders(OrderRepository $orderRepository): Response
+    public function orders(Request $request, OrderRepository $orderRepository): Response
     {
+        $page = max(1, $request->query->getInt('page', 1));
+        $orders = $orderRepository->findPage($this->getUser(), $page, self::ORDERS_PER_PAGE);
+
         return $this->render('account/orders.html.twig', [
-            'orders' => $orderRepository->findBy(['user' => $this->getUser()], ['id' => 'DESC']),
+            'orders' => $orders,
+            'page' => $page,
+            'pageCount' => (int) ceil(count($orders) / self::ORDERS_PER_PAGE),
         ]);
     }
 

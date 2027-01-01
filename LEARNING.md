@@ -1,6 +1,15 @@
 # Learning Guide
 
-This guide explains how the store was built, one phase at a time. Each phase has its own git commit, so you can run `git log` and then `git show` to see exactly what changed.
+> **Teaching example.** This shop was built with AI assistance (Claude is credited as co-author in the Git history). Use it to learn from. Do not submit it, or parts of it, as coursework.
+
+The guide has four parts:
+
+1. **How this shop works:** the phases below, from setup to brand
+2. **Core concepts explained:** the ideas in plain English
+3. **Workbook: build your own marketplace:** what to work out at each stage, following the assessment brief, with no ready-made code
+4. **Demo practice:** questions to answer about your own code
+
+This guide explains how the store was built, one phase at a time. Phases 1 to 10 each have their own git commit, and phases 11 to 13 share one. Run `git log` and then `git show` with a commit's code to see exactly what changed.
 
 The code has no comments on purpose. This file is where the explanations live.
 
@@ -28,6 +37,7 @@ An entity is a PHP class that is saved as a database table.
 2. A `User` can have many `Order` objects. Each order belongs to one user.
 3. An `Order` has many `OrderItem` objects. Each item belongs to one order.
 4. An `OrderItem` points to one `Product`.
+5. A `Review` belongs to one `Product` and one `User`, its author.
 
 An order item copies the product name and price at the moment of purchase. If the admin later changes the price or deletes the product, old orders still show what the customer really paid. When a product is deleted, the item keeps its data and only the link becomes empty.
 
@@ -114,7 +124,7 @@ Add a `featured` true or false field to `Product`, then make and run a new migra
 
 ### What we built and why
 
-Two users, four categories and twelve products, so the store is not empty when you first open it.
+Three users, four categories, twelve products and three reviews, so the store is not empty when you first open it.
 
 ### Commands
 
@@ -129,7 +139,7 @@ This command deletes the current data before loading the demo data.
 1. `src/DataFixtures/AppFixtures.php` creates the demo records
 2. `src/Service/SlugService.php` turns a name into a unique URL friendly word, and the admin area uses it later
 
-Product pictures come from picsum.photos, so they are random photos and you need internet access to see them.
+Product pictures are SVG drawings in `public/images/products`, so they work without the internet.
 
 ### Key concepts
 
@@ -178,7 +188,7 @@ php bin/console lint:container
 
 ### Try it yourself
 
-Add a "full name" field to the user and to the sign up form.
+Add a "phone number" field to the user and to the sign up form, with a validation rule.
 
 ## Phase 5: Product catalog
 
@@ -211,7 +221,7 @@ php bin/console debug:router
 
 ### Try it yourself
 
-Add a search box that filters products by name.
+Add a "Sort by price" link to the product list.
 
 ## Phase 6: Shopping cart
 
@@ -378,9 +388,104 @@ You can preview the error page while developing at `/_error/404`.
 
 Show a "Low stock" label on products with fewer than ten items left.
 
+## Phase 11: Reviews and ownership
+
+### What we built and why
+
+A logged in customer can review a product once. They can edit and delete their own review. The admin can delete any review, but cannot rewrite someone's words. This is the clearest example in the shop of letting people change only what belongs to them.
+
+### Commands
+
+```bash
+php bin/console make:entity Review
+php bin/console make:voter ReviewVoter
+php bin/console make:migration
+php bin/console doctrine:migrations:migrate
+```
+
+The files here were written by hand, but these commands create similar starting points.
+
+### Key files
+
+1. `src/Entity/Review.php` links a product and an author, and allows one review per person per product
+2. `src/Security/Voter/ReviewVoter.php` decides who may edit or delete a review
+3. `src/Controller/ReviewController.php` handles edit and delete
+4. `src/Controller/ProductController.php` shows the reviews and accepts a new one
+5. `tests/ReviewTest.php` tries to break the rules
+
+### Key concepts
+
+1. **Voter** is a class that answers one question: may this user do this to this object? `supports()` says which questions it handles. `voteOnAttribute()` answers yes or no.
+2. **`#[IsGranted('REVIEW_EDIT', subject: 'review')]`** asks the voter before the controller method runs.
+3. **`is_granted('REVIEW_EDIT', review)`** in Twig asks the same voter, so the page shows a button only to someone who may use it.
+4. **Setting the author on the server.** The controller passes the logged in user to `new Review()`. The form has no author field, so nobody can post as someone else.
+5. **Two layers of uniqueness.** `#[UniqueEntity]` gives a friendly message. The unique index in the database is the real guarantee.
+
+### How a blocked edit flows
+
+1. Tolu types the address of Ada's review, `/review/1/edit`
+2. Symfony loads the review and asks the voter for `REVIEW_EDIT`
+3. The voter compares the author's id with Tolu's id, and says no
+4. Symfony returns 403, and the controller method never runs
+
+### Try it yourself
+
+Only let customers review a product they have bought. Decide where that rule belongs: the controller, a service or the voter.
+
+## Phase 12: Search and page numbers
+
+### What we built and why
+
+A search box on the home page, and page numbers on the admin product list and both order lists. Lists that grow should never load every row.
+
+### Key files
+
+1. `src/Repository/ProductRepository.php` adds the search to the query
+2. `src/Repository/OrderRepository.php` returns one page of orders
+3. `templates/_pagination.html.twig` draws the page numbers for every list
+
+### Key concepts
+
+1. **`LIKE` with `setParameter()`** searches text safely. What the visitor types is never joined into the query itself.
+2. **GET for searching.** The search is in the address, so it can be bookmarked and shared. Use POST only when something changes.
+3. **The N+1 problem.** Showing a category name for ten products could run one query for the list and ten more for the names. `addSelect('c')` with `join()` fetches everything in one go. Compare the query count in the Symfony Profiler with and without it.
+4. **Keeping the filters.** The page links carry the search and category along, or page 2 would forget them.
+
+### Try it yourself
+
+Add "Previous" and "Next" links to `_pagination.html.twig`.
+
+## Phase 13: Brand and styling
+
+### What we built and why
+
+The made-up brand, Ojalane, takes its name from "ọjà", the Yoruba word for market. The look comes from adire, a Yoruba indigo-dyed cloth: deep indigo, a drawn pattern and one marigold accent.
+
+### Key files
+
+1. `public/css/app.css` holds the colours and the few custom styles
+2. `templates/_head.html.twig`, `_navbar.html.twig` and `_footer.html.twig` are shared by the pages
+3. `templates/_order_status.html.twig` draws an order status the same way everywhere
+4. `public/images` holds the drawings
+
+### Key concepts
+
+1. **CSS variables** such as `--indigo` name a colour once. Change it in one place and the whole shop follows.
+2. **Customise, do not fight.** Bootstrap buttons read their colours from variables, so we set those instead of overriding many rules.
+3. **Partials** keep repeated HTML in one file.
+4. **Accessibility basics:** every field has a label, keyboard focus is visible, there is a "Skip to content" link, and status is written in words as well as colour.
+5. **Small screens first to check.** Wide tables scroll inside `.table-responsive` so the page itself does not.
+
+### Try it yourself
+
+Design your own brand. Pick a subject, two colours and one typeface, then change the variables at the top of `app.css`.
+
 ## Tests
 
-`tests/StoreTest.php` has three functional tests. They check that the home page loads, that a product can be added to the cart, and that a normal user cannot open the admin area.
+There are 14 functional tests. They share `tests/StoreTestCase.php`, which builds a fresh test database before each test.
+
+1. `tests/StoreTest.php` covers the home page, search, sign up, cart, a full purchase and the admin area
+2. `tests/ReviewTest.php` covers posting, editing and deleting reviews, including attempts that must fail
 
 ```bash
 php bin/phpunit
@@ -391,7 +496,8 @@ Key concepts:
 1. **`WebTestCase`** lets a test act like a browser.
 2. **`submitForm()`** fills in and sends a form by its button text.
 3. **`loginUser()`** logs in without using the login page.
-4. **`SchemaTool`** builds a fresh test database before each test.
+4. **`SchemaTool`** builds the tables in the test database.
+5. **Test the "no" as well as the "yes".** The most useful tests here check that someone is blocked. One of them copies a valid CSRF token from the attacker's own page first. Without that, the request would fail for the wrong reason and the ownership rule would never be tested.
 
 Try it yourself: write a test that checks a visitor is sent to the login page when opening `/checkout`.
 
@@ -432,7 +538,7 @@ This can happen when an old global Composer package gets in the way. Run `php bi
 
 ## Core concepts explained
 
-Each concept in plain English, using the Demo Store as the example.
+Each concept in plain English, using Ojalane as the example.
 
 ### 1. MVC and routing
 
@@ -484,7 +590,7 @@ A **migration** is a file describing a change to the database structure. After c
 ### 5. Relationships
 
 1. **One-to-many / many-to-one:** one category has many products, and each product has one category
-2. **Many-to-many:** each record on one side can link to many on the other, such as a product in several categories. The database needs a third **join table**, which Doctrine manages. The Demo Store does not use this
+2. **Many-to-many:** each record on one side can link to many on the other, such as a product in several categories. The database needs a third **join table**, which Doctrine manages. Ojalane does not use this
 
 The **owning side** is the one Doctrine watches when saving. In one-to-many, it is the "many" side, which holds the foreign key.
 
@@ -509,11 +615,11 @@ This answers **"who are you?"**
 
 ### 8. Authorisation
 
-This answers **"what may you do?"** The Demo Store uses three layers:
+This answers **"what may you do?"** Ojalane uses three layers:
 
 1. `access_control` protects every URL starting with `/admin`
 2. `#[IsGranted('ROLE_ADMIN')]` protects a controller
-3. An **ownership check** stops a customer seeing another customer's order:
+3. An **ownership check** in the controller stops a customer seeing another customer's order:
 
 ```php
 if ($order->getUser() !== $this->getUser()) {
@@ -521,9 +627,9 @@ if ($order->getUser() !== $this->getUser()) {
 }
 ```
 
-A **voter** is a class that holds such a rule in one place, so controllers and templates can ask the same question. Hiding a button is not security. The server must still check.
+A **voter** is a class that holds such a rule in one place, so controllers and templates can ask the same question. Reviews use one: see `src/Security/Voter/ReviewVoter.php` and Phase 11. Hiding a button is not security. The server must still check.
 
-A **role hierarchy** lets one role include another, such as admin including moderator. The Demo Store does not use voters or a role hierarchy.
+A **role hierarchy** lets one role include another, such as admin including moderator. Ojalane does not use one.
 
 ### 9. CSRF protection
 
@@ -535,11 +641,11 @@ Pagination loads one page of results at a time. In `src/Repository/ProductReposi
 
 ### 11. Testing
 
-A **functional test** acts like a browser: it requests a page and checks the result. `tests/StoreTest.php` checks the home page, the cart and that a normal user cannot open the admin area. A **unit test** checks one class on its own. Tests use a separate database so your demo data stays safe.
+A **functional test** acts like a browser: it requests a page and checks the result. `tests/StoreTest.php` checks things such as buying a product and that a normal user cannot open the admin area. A **unit test** checks one class on its own. Tests use a separate database so your demo data stays safe.
 
 ### 12. Advanced topics
 
-These go beyond the Demo Store.
+These go beyond Ojalane.
 
 1. **Image upload:** check the file type and size, give the file a new safe name, and save only that name in the database
 2. **Role management:** let admins promote or demote users, and block everyone else
@@ -563,3 +669,177 @@ Short answers:
 3. A check on the server that the order belongs to the logged-in user
 4. `persist()` tracks the object. `flush()` writes to the database
 5. Database changes become repeatable, shared and recorded
+
+## Workbook: build your own marketplace
+
+This part follows the Advanced Software Development brief (Assignment 2). The brief asks for a marketplace where users post **adverts**. That is a different application from this shop: there is no cart or payment, and ordinary users, not an admin, create the listings.
+
+**Read this first.** The brief does not allow AI tools to generate code for the project or content for the report. It gives no marks for anything you cannot explain in the demo. So this workbook gives you questions to settle, things to read and checks to run, and no code. If you are unsure whether you may use this material, ask the module leader.
+
+For every stage: read the linked page, decide, write the code, run the checks, commit, then write two or three sentences on what you chose and why. Those notes will help you write your report.
+
+| Stage | What it adds | Mark band in the brief |
+|---|---|---|
+| 1 to 4 | Accounts, adverts, ownership | 50-59 |
+| 5 | Categories | 60-69 |
+| 6 and 7 | Roles, images and other advanced features | 70-79 |
+| 8 | Interface | 80-89 |
+| 9 | Tests, documentation, readiness | 90-100 |
+
+Each band needs everything in the bands below it, so finish a stage before you start the next. The bands are indicative.
+
+### Stage 1: Plan and set up
+
+Read: [Installing Symfony](https://symfony.com/doc/current/setup.html), and Part 6 of `SETUP_GUIDE.md`.
+
+1. Draw your entities as boxes on paper, with lines for how they connect.
+2. List every page. Next to each, write who may open it: anyone, a logged in user, the owner, a moderator or an admin.
+
+Check: your empty project runs, and your first commit is made.
+
+### Stage 2: Accounts
+
+Read: [Security](https://symfony.com/doc/current/security.html) and [Forms](https://symfony.com/doc/current/forms.html).
+
+Decide:
+
+1. What identifies a user when they log in?
+2. What will other people see next to an advert? Think about privacy before you show an email address.
+3. What makes a password acceptable?
+
+Check: you can sign up, log out and log in. A second sign up with the same email gets a clear message. The password in the database is not readable.
+
+### Stage 3: Adverts that anyone can browse
+
+Read: [Doctrine](https://symfony.com/doc/current/doctrine.html), [Associations](https://symfony.com/doc/current/doctrine/associations.html) and [Pagination](https://www.doctrine-project.org/projects/doctrine-orm/en/current/tutorials/pagination.html).
+
+The brief requires a title, a description and the user who created the advert. Price and location are for higher marks.
+
+Decide:
+
+1. What kind of relationship joins an advert to its creator, and which side holds the foreign key?
+2. How will you store a price, and why not as a decimal number?
+3. What should happen to a person's adverts if their account is deleted?
+4. In what order should adverts appear, and how many on a page?
+
+Check: log out and browse. The list has pages, and clicking a title opens the full advert. An advert that does not exist gives a 404 page.
+
+### Stage 4: Create, edit and delete your own adverts
+
+Read: [Voters](https://symfony.com/doc/current/security/voters.html), [Validation](https://symfony.com/doc/current/validation.html) and [CSRF protection](https://symfony.com/doc/current/security/csrf.html).
+
+This is the most important stage. Without proper protection here, the brief places a project in the 40-49 band even if every feature works.
+
+Decide:
+
+1. Where is the creator set, and could a user change it by editing the form in their browser?
+2. Where does the "is this mine?" rule live, so you write it only once?
+3. Why must deleting use POST?
+
+Check, using two accounts:
+
+1. As the second user, type the edit address of the first user's advert. You should be refused.
+2. Log out and try the same address. You should be sent to log in.
+3. The edit and delete buttons appear only for the owner.
+4. Submit an empty form. You should see messages, not a crash.
+
+### Stage 5: Categories
+
+Read: the many-to-many section of [Associations](https://symfony.com/doc/current/doctrine/associations.html).
+
+The 60-69 band asks for management of advert categories, or comparable many-to-many relationships.
+
+Decide:
+
+1. Can an advert be in several categories? How does that change the database?
+2. Which side is the owning side, and what goes wrong if you only update the other one?
+3. Who may manage categories, and what happens when one that is in use gets deleted?
+
+Check: put one advert in two categories, then look in the join table and explain each row.
+
+### Stage 6: Moderators and admins
+
+Read: the roles and role hierarchy sections of [Security](https://symfony.com/doc/current/security.html).
+
+The brief suggests that moderators can edit and delete anyone's adverts, and that admins can promote and demote moderators and delete accounts.
+
+Decide:
+
+1. Should an admin be able to do everything a moderator can? How do you express that once?
+2. How does your Stage 4 rule grow without being copied?
+3. Could an admin delete or demote themselves and lock everyone out?
+
+Check: make a table with a row for each action and a column for each kind of user. Try every cell.
+
+### Stage 7: Something advanced
+
+Read: [Uploading files](https://symfony.com/doc/current/controller/upload_file.html).
+
+The brief suggests image upload, location data, reviews or messaging. One finished feature you understand is better than three half-built ones.
+
+For images, decide:
+
+1. Which file types and sizes do you accept, and where is that checked?
+2. Why should you not keep the name the user gave the file?
+3. What happens to the file when the advert is deleted or the picture is replaced?
+
+Check: upload a text file renamed to `.jpg`, and a file that is too large. Both should give a clear message.
+
+### Stage 8: Interface
+
+1. Ask someone who has never seen it to post an advert without help. Write down where they hesitate.
+2. Use it on a phone-sized screen, and with only the keyboard.
+3. Look at every empty list and every error. Does each one say what to do next?
+4. Check that people only see buttons they can use.
+
+### Stage 9: Testing, documentation and readiness
+
+Read: [Testing](https://symfony.com/doc/current/testing.html) and [Deployment](https://symfony.com/doc/current/deployment.html).
+
+1. Turn your Stage 6 table into automated tests. Start with the actions that must be refused.
+2. Write comments where the reason for some code is not obvious.
+3. Run it with `APP_ENV=prod` and check that visitors see a friendly error page.
+4. Set the project up again in a new folder using only your own instructions.
+
+### The report
+
+The brief asks for up to 5,000 words, with APA 7 references, on how you developed the application and the tools you used. It asks for the "why" and "how" of your own project, not general descriptions. It also asks which more advanced tools could help in professional environments. Write it yourself, from your own notes and commit history.
+
+Your notes should let you answer these:
+
+1. Which tool or package saved you the most time, and what would you have done without it?
+2. What went wrong, how did you find the cause, and what did you change?
+3. Which decision would you make differently now?
+4. What would a professional team add to your process, and what problem would it solve?
+
+## Demo practice
+
+Ask a friend to pick questions at random. Answer each one with **your own** code open, and show the exact line.
+
+**Finding your way around**
+
+1. Show me what happens, file by file, when I open an advert.
+2. Where is the address of this page defined?
+3. Where would you change the number of adverts on a page?
+
+**Data**
+
+4. Explain the relationship between adverts and users. Where is the foreign key?
+5. What is in this migration, and how would you undo it?
+6. How many database queries does the list page run? Show me.
+
+**Security**
+
+7. I am logged in as someone else and I know your advert's address. What stops me editing it?
+8. I removed the hidden token from the form. What happens, and why?
+9. How are passwords stored?
+10. What stops someone putting a script in an advert description?
+11. If you hide the delete button, is the advert safe?
+
+**Judgement**
+
+12. Why did you choose this approach, and what else did you consider?
+13. Show me a test that would fail if your ownership rule were removed. Remove the rule and run it.
+14. What would you fix first with one more week?
+
+If you cannot answer one, go back to that stage, change the code, and watch what breaks.

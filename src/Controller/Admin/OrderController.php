@@ -16,11 +16,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class OrderController extends AbstractController
 {
+    private const ORDERS_PER_PAGE = 10;
+
     #[Route('', name: 'app_admin_order_index', methods: ['GET'])]
-    public function index(OrderRepository $orderRepository): Response
+    public function index(Request $request, OrderRepository $orderRepository): Response
     {
+        $page = max(1, $request->query->getInt('page', 1));
+        $orders = $orderRepository->findPage(null, $page, self::ORDERS_PER_PAGE);
+
         return $this->render('admin/order/index.html.twig', [
-            'orders' => $orderRepository->findBy([], ['id' => 'DESC']),
+            'orders' => $orders,
+            'page' => $page,
+            'pageCount' => (int) ceil(count($orders) / self::ORDERS_PER_PAGE),
         ]);
     }
 
