@@ -4,6 +4,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Category;
 use App\Entity\Product;
+use App\Entity\Review;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -20,29 +21,37 @@ class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        $this->loadUsers($manager);
-        $this->loadProducts($manager);
+        $users = $this->loadUsers($manager);
+        $products = $this->loadProducts($manager);
+        $this->loadReviews($manager, $users, $products);
 
         $manager->flush();
     }
 
-    private function loadUsers(ObjectManager $manager): void
+    private function loadUsers(ObjectManager $manager): array
     {
         $users = [
-            'admin@demo.test' => ['ROLE_ADMIN'],
-            'user@demo.test' => [],
+            'admin@demo.test' => ['Store Admin', ['ROLE_ADMIN']],
+            'user@demo.test' => ['Tolu', []],
+            'ada@demo.test' => ['Ada', []],
         ];
 
-        foreach ($users as $email => $roles) {
+        $created = [];
+
+        foreach ($users as $email => [$displayName, $roles]) {
             $user = new User();
             $user->setEmail($email);
+            $user->setDisplayName($displayName);
             $user->setRoles($roles);
             $user->setPassword($this->passwordHasher->hashPassword($user, 'password'));
             $manager->persist($user);
+            $created[$email] = $user;
         }
+
+        return $created;
     }
 
-    private function loadProducts(ObjectManager $manager): void
+    private function loadProducts(ObjectManager $manager): array
     {
         $catalog = [
             'Electronics' => [
@@ -67,6 +76,8 @@ class AppFixtures extends Fixture
             ],
         ];
 
+        $created = [];
+
         foreach ($catalog as $categoryName => $products) {
             $category = new Category();
             $category->setName($categoryName);
@@ -82,10 +93,29 @@ class AppFixtures extends Fixture
                 $product->setDescription($description);
                 $product->setPrice($price);
                 $product->setStock($stock);
-                $product->setImageUrl('https://picsum.photos/seed/' . $slug . '/600/400');
+                $product->setImageUrl('/images/products/' . $slug . '.svg');
                 $product->setCategory($category);
                 $manager->persist($product);
+                $created[$name] = $product;
             }
+        }
+
+        return $created;
+    }
+
+    private function loadReviews(ObjectManager $manager, array $users, array $products): void
+    {
+        $reviews = [
+            ['ada@demo.test', 'Ceramic Mug', 5, 'Keeps my tea warm and feels solid in the hand.'],
+            ['user@demo.test', 'Wireless Headphones', 4, 'Clear sound. The ear cups get a little warm.'],
+            ['ada@demo.test', 'Wireless Headphones', 5, 'The battery easily lasts my whole day.'],
+        ];
+
+        foreach ($reviews as [$email, $productName, $rating, $comment]) {
+            $review = new Review($products[$productName], $users[$email]);
+            $review->setRating($rating);
+            $review->setComment($comment);
+            $manager->persist($review);
         }
     }
 }

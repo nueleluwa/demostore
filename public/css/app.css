@@ -1,0 +1,101 @@
+:root {
+    --indigo: #232c7a;
+    --indigo-deep: #171d57;
+    --marigold: #f2b233;
+    --mist: #eef0fb;
+    --ink: #1b1f3b;
+    --line: #d3d8ee;
+    --bs-body-color: var(--ink);
+    --bs-body-font-family: "Figtree", system-ui, sans-serif;
+    --bs-link-color-rgb: 35, 44, 122;
+    --bs-link-hover-color-rgb: 23, 29, 87;
+    --bs-border-color: var(--line);
+}
+
+body { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1; }
+
+h1, h2, h3, .navbar-brand, .price { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; }
+h1 { letter-spacing: -0.02em; }
+
+:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
+
+.skip-link { position: absolute; left: -999px; z-index: 10; padding: .5rem 1rem; background: #fff; }
+.skip-link:focus { left: 1rem; top: 1rem; }
+
+.btn-primary {
+    --bs-btn-bg: var(--indigo);
+    --bs-btn-border-color: var(--indigo);
+    --bs-btn-hover-bg: var(--indigo-deep);
+    --bs-btn-hover-border-color: var(--indigo-deep);
+    --bs-btn-active-bg: var(--indigo-deep);
+    --bs-btn-active-border-color: var(--indigo-deep);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--indigo);
+    --bs-btn-border-color: var(--indigo);
+    --bs-btn-hover-bg: var(--indigo);
+    --bs-btn-hover-border-color: var(--indigo);
+    --bs-btn-active-bg: var(--indigo);
+    --bs-btn-active-border-color: var(--indigo);
+}
+.btn-accent {
+    --bs-btn-bg: var(--marigold);
+    --bs-btn-color: var(--ink);
+    --bs-btn-border-color: var(--marigold);
+    --bs-btn-hover-bg: #ffc652;
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-border-color: #ffc652;
+    --bs-btn-active-bg: #ffc652;
+    --bs-btn-font-weight: 600;
+}
+
+.site-nav { border-bottom: 1px solid var(--line); background: #fff; }
+.site-nav .navbar-brand { color: var(--indigo); font-size: 1.6rem; letter-spacing: -0.03em; }
+.site-nav .nav-link { color: var(--ink); }
+.site-nav .badge { background: var(--marigold); color: var(--ink); }
+
+.hero { background: var(--indigo) url("../images/adire.svg"); color: #fff; overflow: hidden; }
+.hero-panel { max-width: 42rem; padding: 3rem 3rem 3rem 0; background: var(--indigo); border-image: conic-gradient(var(--indigo) 0 0) fill 0 / 0 / 0 0 0 100vw; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.02; }
+.hero p { max-width: 34rem; font-size: 1.15rem; }
+
+.category-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.product-card { position: relative; }
+.product-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; }
+.product-card h3 { margin: .9rem 0 .2rem; font-size: 1.15rem; }
+.product-card h3 a { color: inherit; text-decoration: none; }
+.product-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.product-card:hover h3 a { text-decoration: underline; }
+.price { font-variant-numeric: tabular-nums; }
+.product-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; }
+
+.review { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.stars { color: #8a5a00; letter-spacing: .08em; }
+
+.panel { padding: 1.5rem; border-radius: .5rem; background: var(--mist); }
+.status { display: inline-block; padding: .15rem .6rem; border-radius: 1rem; font-size: .875rem; font-weight: 600; }
+.status-pending { background: #fdeecb; color: #6b4600; }
+.status-paid { background: #d5ece3; color: #14553c; }
+.status-shipped { background: #dfe4fb; color: var(--indigo); }
+.status-cancelled { background: #f9dcd8; color: #8a2117; }
+
+.table-responsive { position: relative; }
+.table th { font-weight: 600; }
+.quantity { width: 5.5rem; }
+
+.pagination {
+    --bs-pagination-color: var(--indigo);
+    --bs-pagination-hover-color: var(--indigo-deep);
+    --bs-pagination-active-bg: var(--indigo);
+    --bs-pagination-active-border-color: var(--indigo);
+}
+
+.site-footer { margin-top: 3rem; padding: 2rem 0; background: var(--mist); }
+.site-footer p { max-width: 42rem; margin: 0; }
+
+@media (max-width: 575.98px) {
+    .hero { padding-bottom: 5rem; background-position: 0 bottom; }
+    .hero-panel { margin-right: -.75rem; padding: 1.75rem .75rem 1.75rem 0; }
+}

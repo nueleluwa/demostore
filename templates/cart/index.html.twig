@@ -8,6 +8,7 @@
     {% if items is empty %}
         <p>Your cart is empty. <a href="{{ path('app_home') }}">Start shopping</a></p>
     {% else %}
+        <div class="table-responsive">
         <table class="table align-middle">
             <thead>
                 <tr>
@@ -15,7 +16,7 @@
                     <th>Price</th>
                     <th>Quantity</th>
                     <th>Subtotal</th>
-                    <th></th>
+                    <th><span class="visually-hidden">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -26,11 +27,11 @@
                         <td>
                             <form method="post" action="{{ path('app_cart_update', {id: item.product.id}) }}" class="d-flex gap-2">
                                 <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
-                                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" class="form-control w-auto">
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" class="form-control quantity" aria-label="Quantity of {{ item.product.name }}">
                                 <button class="btn btn-outline-secondary" type="submit">Update</button>
                             </form>
                         </td>
-                        <td>{{ item.subtotal|money }}</td>
+                        <td><span class="price">{{ item.subtotal|money }}</span></td>
                         <td>
                             <form method="post" action="{{ path('app_cart_remove', {id: item.product.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
@@ -41,9 +42,10 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
 
         <p class="h4">Total: {{ total|money }}</p>
-        <a class="btn btn-success" href="{{ path('app_checkout') }}">Go to checkout</a>
+        <a class="btn btn-primary" href="{{ path('app_checkout') }}">Go to checkout</a>
 
         <form method="post" action="{{ path('app_cart_clear') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">

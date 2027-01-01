@@ -1,0 +1,11 @@
+{% if pageCount > 1 %}
+    <nav class="mt-5" aria-label="Pages">
+        <ul class="pagination flex-wrap">
+            {% for number in 1..pageCount %}
+                <li class="page-item {{ number == page ? 'active' }}">
+                    <a class="page-link" href="{{ path(route, (params ?? {})|merge({page: number})) }}" {{ number == page ? 'aria-current="page"' }}>{{ number }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}

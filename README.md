@@ -1,8 +1,10 @@
-# Demo Store
+# Ojalane
 
-A small online store made for learning. It uses PHP, Symfony 7.4 (long term support), Doctrine with SQLite, Twig and Bootstrap 5.
+Ojalane is a made-up online shop for learning. It uses PHP, Symfony 7.4 (long term support), Doctrine with SQLite, Twig and Bootstrap 5.
 
 Payment is fake. No real money moves.
+
+> **Teaching example.** This shop was built with AI assistance (Claude is credited as co-author in the Git history). Use it to learn from. Do not submit it, or parts of it, as coursework.
 
 ## What you need
 
@@ -33,25 +35,27 @@ Then open http://127.0.0.1:8000 in your browser.
 
 ## Demo logins
 
+Every password is `password`.
+
 Admin
 
 1. Email: `admin@demo.test`
-2. Password: `password`
 
-Customer
+Customers
 
-1. Email: `user@demo.test`
-2. Password: `password`
+1. Tolu: `user@demo.test`
+2. Ada: `ada@demo.test`
 
 ## Try the whole flow
 
-1. Browse the home page and filter by category
+1. Browse the home page, search, and filter by category
 2. Open a product and add it to your cart
 3. Go to checkout, then log in or sign up
 4. Fill in your name, address and phone number
 5. Press "Pay now (demo)"
 6. Open "My orders" to see your order
-7. Log in as the admin, open "Manage orders" and change the status
+7. Write a review on a product, then edit it
+8. Log in as the admin, open "Manage orders" and change the status
 
 ## Run the tests
 
@@ -59,8 +63,9 @@ Customer
 php bin/phpunit
 ```
 
-The tests use their own database file, so your demo data stays safe. You may see one "Access Denied" log line while they run. That is expected, because one test checks that a normal user is blocked.
+The tests use their own database file, so your demo data stays safe. You will see a few "Access Denied" log lines while they run. They are expected, because some tests check that people are blocked.
 
 ## Learn how it works
 
-Read [LEARNING.md](LEARNING.md).
+1. [SETUP_GUIDE.md](SETUP_GUIDE.md): first-time setup, step by step, and how to start a project of your own
+2. [LEARNING.md](LEARNING.md): how this shop works, a workbook for building your own marketplace, and demo practice questions

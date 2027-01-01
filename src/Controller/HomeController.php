@@ -28,12 +28,14 @@ class HomeController extends AbstractController
         }
 
         $page = max(1, $request->query->getInt('page', 1));
-        $products = $productRepository->findPage($category, $page, self::PRODUCTS_PER_PAGE);
+        $search = trim($request->query->getString('q'));
+        $products = $productRepository->findPage($category, $search, $page, self::PRODUCTS_PER_PAGE);
 
         return $this->render('home/index.html.twig', [
             'products' => $products,
             'categories' => $categoryRepository->findBy([], ['name' => 'ASC']),
             'currentCategory' => $category,
+            'search' => $search,
             'page' => $page,
             'pageCount' => (int) ceil(count($products) / self::PRODUCTS_PER_PAGE),
         ]);

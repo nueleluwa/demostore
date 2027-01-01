@@ -6,9 +6,10 @@
     <h1>Manage products</h1>
     <a class="btn btn-primary mb-3" href="{{ path('app_admin_product_new') }}">Add product</a>
 
+    <div class="table-responsive">
     <table class="table align-middle">
         <thead>
-            <tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>
+            <tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
             {% for product in products %}
@@ -27,4 +28,6 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
+    {{ include('_pagination.html.twig', {route: 'app_admin_product_index'}) }}
 {% endblock %}

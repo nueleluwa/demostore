@@ -15,9 +15,11 @@ class ProductRepository extends ServiceEntityRepository
         parent::__construct($registry, Product::class);
     }
 
-    public function findPage(?Category $category, int $page, int $perPage): Paginator
+    public function findPage(?Category $category, string $search, int $page, int $perPage): Paginator
     {
         $queryBuilder = $this->createQueryBuilder('p')
+            ->addSelect('c')
+            ->join('p.category', 'c')
             ->orderBy('p.name', 'ASC')
             ->setFirstResult(($page - 1) * $perPage)
             ->setMaxResults($perPage);
@@ -26,6 +28,12 @@ class ProductRepository extends ServiceEntityRepository
             $queryBuilder
                 ->andWhere('p.category = :category')
                 ->setParameter('category', $category);
+        }
+
+        if ($search !== '') {
+            $queryBuilder
+                ->andWhere('LOWER(p.name) LIKE :search OR LOWER(p.description) LIKE :search')
+                ->setParameter('search', '%' . mb_strtolower($search) . '%');
         }
 
         return new Paginator($queryBuilder);

@@ -5,13 +5,13 @@
 {% block body %}
     <h1>Order #{{ order.id }}</h1>
     <p>Total to pay: <strong>{{ order.total|money }}</strong></p>
-    <p>Status: <span class="badge text-bg-secondary">{{ order.status.label }}</span></p>
+    <p>Status: {{ include('_order_status.html.twig', {status: order.status}) }}</p>
 
     {% if order.status.value == 'pending' %}
         <p>This is a demo. No real money will be taken.</p>
         <form method="post" action="{{ path('app_checkout_confirm', {id: order.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('pay') }}">
-            <button class="btn btn-success" type="submit">Pay now (demo)</button>
+            <button class="btn btn-primary" type="submit">Pay now (demo)</button>
         </form>
     {% else %}
         <a class="btn btn-primary" href="{{ path('app_account_order', {id: order.id}) }}">View my order</a>

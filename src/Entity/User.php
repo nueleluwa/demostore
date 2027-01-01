@@ -24,6 +24,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Email]
     private ?string $email = null;
 
+    #[ORM\Column(length: 60, options: ['default' => 'Customer'])]
+    #[Assert\NotBlank(message: 'Please enter a display name.')]
+    #[Assert\Length(min: 2, max: 60)]
+    private ?string $displayName = null;
+
     #[ORM\Column]
     private array $roles = [];
 
@@ -43,6 +48,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setEmail(string $email): static
     {
         $this->email = $email;
+
+        return $this;
+    }
+
+    public function getDisplayName(): ?string
+    {
+        return $this->displayName;
+    }
+
+    public function setDisplayName(?string $displayName): static
+    {
+        $this->displayName = $displayName;
 
         return $this;
     }

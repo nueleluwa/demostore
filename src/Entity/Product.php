@@ -39,7 +39,7 @@ class Product
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
-    #[Assert\Url(requireTld: true)]
+    #[Assert\Regex(pattern: '~^(https?://|/images/)\S+$~', message: 'Use a full web address, or a path that starts with /images/.')]
     private ?string $imageUrl = null;
 
     #[ORM\ManyToOne(inversedBy: 'products')]
