@@ -9,7 +9,7 @@ The guide has four parts:
 3. **Workbook: build your own marketplace:** what to work out at each stage, following the assessment brief, with no ready-made code
 4. **Demo practice:** questions to answer about your own code
 
-This guide explains how the store was built, one phase at a time. Phases 1 to 10 each have their own git commit, and phases 11 to 13 share one. Run `git log` and then `git show` with a commit's code to see exactly what changed.
+This guide explains how the store was built, one phase at a time. Phases 1 to 10 each have their own git commit, phases 11 to 13 share one, and phase 14 has its own. Run `git log` and then `git show` with a commit's code to see exactly what changed.
 
 The code has no comments on purpose. This file is where the explanations live.
 
@@ -139,7 +139,7 @@ This command deletes the current data before loading the demo data.
 1. `src/DataFixtures/AppFixtures.php` creates the demo records
 2. `src/Service/SlugService.php` turns a name into a unique URL friendly word, and the admin area uses it later
 
-Product pictures are SVG drawings in `public/images/products`, so they work without the internet.
+Product pictures are photos in `public/images/products`, so they work without the internet. They came from StockSnap under the CC0 licence, which lets anyone use them. The shop still names each photographer on its Photo credits page (`/photo-credits`). Always check the licence before you use someone's photo, and keep a link to where you found it.
 
 ### Key concepts
 
@@ -171,11 +171,11 @@ php bin/console lint:container
 ### Key files
 
 1. `config/packages/security.yaml` sets up the login form, logout and the rule that protects `/admin`
-2. `src/Controller/SecurityController.php` shows the login page
-3. `src/Controller/RegistrationController.php` handles sign up
+2. `src/Controller/SecurityController.php` shows the account page with the Log in tab open
+3. `src/Controller/RegistrationController.php` handles sign up, and shows the same page with the Sign up tab open
 4. `src/Form/RegistrationType.php` describes the sign up form
 5. `src/Service/UserService.php` hashes the password and saves the user
-6. `templates/security` and `templates/registration` hold the pages
+6. `templates/security/account.html.twig` is the page, with both forms in tabs
 
 ### Key concepts
 
@@ -194,7 +194,7 @@ Add a "phone number" field to the user and to the sign up form, with a validatio
 
 ### What we built and why
 
-The home page lists products, with category buttons and page numbers. Each product has its own page with a readable address such as `/product/learning-php`.
+The Products page lists products, with category buttons and page numbers. (It began as the home page. Phase 14 moved it to `/products`.) Each product has its own page with a readable address such as `/product/learning-php`.
 
 ### Commands
 
@@ -205,11 +205,11 @@ php bin/console debug:router
 
 ### Key files
 
-1. `src/Controller/HomeController.php` reads the category and page number from the URL
-2. `src/Controller/ProductController.php` shows one product
+1. `src/Controller/ProductController.php` reads the category and page number from the URL, and also shows one product
+2. `src/Controller/HomeController.php` shows the home page with the newest products
 3. `src/Repository/ProductRepository.php` builds the database query
 4. `src/Twig/MoneyExtension.php` adds the `money` filter that formats kobo as naira
-5. `templates/home/index.html.twig` and `templates/product/show.html.twig` are the pages
+5. `templates/product/index.html.twig` and `templates/product/show.html.twig` are the pages
 
 ### Key concepts
 
@@ -436,7 +436,7 @@ Only let customers review a product they have bought. Decide where that rule bel
 
 ### What we built and why
 
-A search box on the home page, and page numbers on the admin product list and both order lists. Lists that grow should never load every row.
+A search box, and page numbers on the admin product list and both order lists. Lists that grow should never load every row.
 
 ### Key files
 
@@ -459,33 +459,81 @@ Add "Previous" and "Next" links to `_pagination.html.twig`.
 
 ### What we built and why
 
-The made-up brand, Ojalane, takes its name from "ọjà", the Yoruba word for market. The look comes from adire, a Yoruba indigo-dyed cloth: deep indigo, a drawn pattern and one marigold accent.
+The made-up brand, Ojalane, takes its name from "ọjà", the Yoruba word for market. The pattern comes from adire, a Yoruba indigo-dyed cloth, and the colours from a market stall: greens, parchment and brick red. They started from this [palette on coolors.co](https://coolors.co/palette/386641-6a994e-a7c957-f2e8cf-bc4749).
 
 ### Key files
 
 1. `public/css/app.css` holds the colours and the few custom styles
 2. `templates/_head.html.twig`, `_navbar.html.twig` and `_footer.html.twig` are shared by the pages
 3. `templates/_order_status.html.twig` draws an order status the same way everywhere
-4. `public/images` holds the drawings
+4. `public/images` holds the pattern drawing and the product photos
 
 ### Key concepts
 
-1. **CSS variables** such as `--indigo` name a colour once. Change it in one place and the whole shop follows.
-2. **Customise, do not fight.** Bootstrap buttons read their colours from variables, so we set those instead of overriding many rules.
-3. **Partials** keep repeated HTML in one file.
-4. **Accessibility basics:** every field has a label, keyboard focus is visible, there is a "Skip to content" link, and status is written in words as well as colour.
-5. **Small screens first to check.** Wide tables scroll inside `.table-responsive` so the page itself does not.
+1. **CSS variables** such as `--brand` name a colour once, by its job and not its shade. The shop was first indigo. Changing it to green meant editing the values at the top of `app.css`, plus the drawings, which hold their own colours.
+2. **Contrast.** A pretty palette is not automatically readable. Lime on white is too faint for text, so lime is only used behind dark text or as decoration.
+3. **Customise, do not fight.** Bootstrap buttons read their colours from variables, so we set those instead of overriding many rules.
+4. **Partials** keep repeated HTML in one file.
+5. **Accessibility basics:** every field has a label, keyboard focus is visible, there is a "Skip to content" link, and status is written in words as well as colour.
+6. **Small screens first to check.** Wide tables scroll inside `.table-responsive` so the page itself does not.
 
 ### Try it yourself
 
 Design your own brand. Pick a subject, two colours and one typeface, then change the variables at the top of `app.css`.
 
+## Phase 14: Design improvements
+
+### What we built and why
+
+We looked at every page on a wide and a narrow screen, wrote down the problems, and fixed the most important first.
+
+| Problem | Fix |
+|---|---|
+| On a phone, opening the menu pushed the page down | The menu now drops over the page |
+| No main menu | Home, Products, Categories, About and Contact |
+| Cart and account were hidden in the phone menu | Icons that are always visible |
+| Log in and Sign up were two separate pages | One account page with tabs |
+| Product pages said very little | Features, buying information and related products |
+| The footer was one block of text | Columns of links |
+
+### Commands
+
+```bash
+php bin/console make:entity ContactMessage
+php bin/console make:migration
+php bin/console doctrine:migrations:migrate
+```
+
+### Key files
+
+1. `templates/_navbar.html.twig` and `templates/_footer.html.twig` are the menu and footer
+2. `public/js/app.js` closes the phone menu when you press Escape or click elsewhere
+3. `templates/product/_card.html.twig` is the product card, used on three pages
+4. `src/Twig/CategoryExtension.php` gives the menu and footer the list of categories
+5. `src/Controller/PageController.php` shows About and Contact, and saves contact messages
+6. `src/Controller/Admin/MessageController.php` lets the admin read them
+
+### Key concepts
+
+1. **Overlay, not push.** With `position: absolute`, the open menu no longer takes up space in the page, so nothing below it moves.
+2. **One template, two routes.** `/login` and `/register` both show the account page and only the open tab differs. If sign up fails, the visitor returns to the Sign up tab with the errors showing.
+3. **Working without JavaScript.** Each tab is a real link, so it still works if the script does not load.
+4. **Icons support words.** An icon next to text has `aria-hidden="true"`, so screen readers skip it. An icon alone needs an `aria-label`, such as "Add Ceramic Mug to cart".
+5. **Remembering a result.** `CategoryExtension` keeps the categories after the first query, so the menu and footer do not ask the database twice.
+6. **Escaping.** Twig turns `<b>` in a visitor's message into harmless text. That stops someone running a script in the admin's browser. A test checks it.
+7. **Honest placeholders.** Footer items without a page are plain text, not links that go nowhere.
+
+### Try it yourself
+
+Write a Delivery page and turn its footer placeholder into a real link.
+
 ## Tests
 
-There are 14 functional tests. They share `tests/StoreTestCase.php`, which builds a fresh test database before each test.
+There are 24 functional tests. They share `tests/StoreTestCase.php`, which builds a fresh test database before each test.
 
 1. `tests/StoreTest.php` covers the home page, search, sign up, cart, a full purchase and the admin area
 2. `tests/ReviewTest.php` covers posting, editing and deleting reviews, including attempts that must fail
+3. `tests/PagesTest.php` covers the account tabs, product features, contact messages, category icons, photo credits and footer links
 
 ```bash
 php bin/phpunit

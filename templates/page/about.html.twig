@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}About{% endblock %}
+
+{% block hero %}
+    <section class="hero">
+        <div class="container">
+            <div class="hero-panel">
+                <h1>A market lane, online</h1>
+                <p>Ojalane takes its name from ọjà, the Yoruba word for market.</p>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block body %}
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-7">
+            <h2>What we sell</h2>
+            <p>Things people use every day: something to listen to, something to wear, something to read and something for the house. The range is small on purpose, so it is quick to look through.</p>
+            <h2 class="mt-4">Where the pattern comes from</h2>
+            <p>The pattern is our own drawing, inspired by adire. Adire is cloth that Yoruba dyers tie, stitch or paint before dipping it in indigo, so the covered parts stay pale. We swapped the indigo for market green.</p>
+            <a class="btn btn-primary mt-2" href="{{ path('app_products') }}">See all products</a>
+        </div>
+        <div class="col-lg-5">
+            <div class="panel">
+                <h2 class="h4"><i class="bi bi-mortarboard" aria-hidden="true"></i> A shop for learning</h2>
+                <p class="mb-0">Ojalane is not a real business. It is a practice shop for learning PHP and Symfony, built with AI assistance. You can sign up, order and review, but no money moves and nothing is delivered.</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

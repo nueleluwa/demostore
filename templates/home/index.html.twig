@@ -1,53 +1,61 @@
 {% extends 'base.html.twig' %}
 
-{% set filtered = currentCategory or search or page > 1 %}
-{% set heading = search ? 'Results for “' ~ search ~ '”' : (currentCategory ? currentCategory.name : 'All products') %}
-
-{% block title %}{{ heading }}{% endblock %}
+{% block title %}Good things for ordinary days{% endblock %}
 
 {% block hero %}
-    {% if not filtered %}
-        <section class="hero">
-            <div class="container">
-                <div class="hero-panel">
-                    <h1>Good things for ordinary days</h1>
-                    <p>Headphones, shirts, storybooks and mugs, with every price in naira.</p>
-                    {{ include('home/_search.html.twig', {button: 'btn-accent'}) }}
-                </div>
+    <section class="hero">
+        <div class="container">
+            <div class="hero-panel">
+                <h1>Good things for ordinary days</h1>
+                <p>Headphones, shirts, storybooks and mugs, with every price in naira.</p>
+                {{ include('product/_search.html.twig', {button: 'btn-accent', currentCategory: null, search: ''}) }}
             </div>
-        </section>
-    {% endif %}
+        </div>
+    </section>
 {% endblock %}
 
 {% block body %}
-    {% if filtered %}
-        <h1 class="mb-3">{{ heading }}</h1>
-        <div class="mb-4">{{ include('home/_search.html.twig', {button: 'btn-primary'}) }}</div>
-    {% else %}
-        <h2 class="mb-3">{{ heading }}</h2>
-    {% endif %}
+    <section class="section">
+        <h2>Shop by category</h2>
+        <div class="row g-3">
+            {% for category in shop_categories() %}
+                <div class="col-6 col-lg-3">
+                    <a class="category-tile" href="{{ path('app_products', {category: category.slug}) }}">
+                        <i class="bi bi-{{ category.icon }}" aria-hidden="true"></i>
+                        {{ category.name }}
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 
-    <nav class="category-nav mb-4" aria-label="Categories">
-        <a class="btn {{ currentCategory ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ path('app_home', search ? {q: search} : {}) }}">All</a>
-        {% for category in categories %}
-            <a class="btn {{ currentCategory == category ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path('app_home', {category: category.slug}|merge(search ? {q: search} : {})) }}">{{ category.name }}</a>
-        {% endfor %}
-    </nav>
+    <section class="section">
+        <div class="section-head">
+            <h2>New in the shop</h2>
+            <a href="{{ path('app_products') }}">See all products</a>
+        </div>
+        <div class="row g-3 g-lg-4">
+            {% for product in products %}
+                <div class="col-6 col-lg-3">{{ include('product/_card.html.twig') }}</div>
+            {% endfor %}
+        </div>
+    </section>
 
-    <div class="row g-4 gy-5">
-        {% for product in products %}
-            <div class="col-6 col-lg-4">
-                <article class="product-card">
-                    <img src="{{ product.imageUrl }}" alt="">
-                    <h3><a href="{{ path('app_product_show', {slug: product.slug}) }}">{{ product.name }}</a></h3>
-                    <p class="price mb-0">{{ product.price|money }}</p>
-                    {% if product.stock == 0 %}<p class="text-danger mb-0">Out of stock</p>{% endif %}
-                </article>
-            </div>
-        {% else %}
-            <p>No products match. Try another word, or <a href="{{ path('app_home') }}">see all products</a>.</p>
-        {% endfor %}
-    </div>
-
-    {{ include('_pagination.html.twig', {route: 'app_home', params: (currentCategory ? {category: currentCategory.slug} : {})|merge(search ? {q: search} : {})}) }}
+    <section class="section promises">
+        <div>
+            <i class="bi bi-cash-coin" aria-hidden="true"></i>
+            <h2 class="h5">One clear price</h2>
+            <p>The price on the page is the price at checkout. No extra fees appear later.</p>
+        </div>
+        <div>
+            <i class="bi bi-box-seam" aria-hidden="true"></i>
+            <h2 class="h5">Follow your order</h2>
+            <p>See whether an order is pending, paid or shipped from your account.</p>
+        </div>
+        <div>
+            <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+            <h2 class="h5">Reviews with names on</h2>
+            <p>Each customer can review a product once, and only they can edit it.</p>
+        </div>
+    </section>
 {% endblock %}

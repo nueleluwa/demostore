@@ -9,8 +9,19 @@ class StoreTest extends StoreTestCase
         $this->client->request('GET', '/');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'All products');
+        $this->assertSelectorTextContains('h1', 'Good things for ordinary days');
+        $this->assertSelectorCount(4, '.product-card');
+        $this->assertSelectorCount(4, '.category-tile');
+    }
+
+    public function testProductListHasPages(): void
+    {
+        $this->client->request('GET', '/products');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'All products');
         $this->assertSelectorCount(6, '.product-card');
+        $this->assertSelectorCount(2, '.page-item');
     }
 
     public function testProductCanBeAddedToCart(): void
@@ -35,7 +46,7 @@ class StoreTest extends StoreTestCase
 
     public function testSearchFindsMatchingProducts(): void
     {
-        $this->client->request('GET', '/?q=MUG');
+        $this->client->request('GET', '/products?q=MUG');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorCount(1, '.product-card');

@@ -48,14 +48,15 @@ Customers
 
 ## Try the whole flow
 
-1. Browse the home page, search, and filter by category
+1. Open Products, search, and filter by category
 2. Open a product and add it to your cart
-3. Go to checkout, then log in or sign up
+3. Go to checkout, then use the Account page to log in or sign up
 4. Fill in your name, address and phone number
 5. Press "Pay now (demo)"
 6. Open "My orders" to see your order
 7. Write a review on a product, then edit it
-8. Log in as the admin, open "Manage orders" and change the status
+8. Send a message from the Contact page
+9. Log in as the admin. Use the account menu to change an order's status and read the message
 
 ## Run the tests
 

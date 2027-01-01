@@ -27,6 +27,10 @@ class Product
     #[Assert\NotBlank]
     private ?string $description = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 2000)]
+    private ?string $features = null;
+
     #[ORM\Column]
     #[Assert\NotNull]
     #[Assert\Positive]
@@ -41,6 +45,15 @@ class Product
     #[Assert\NotBlank]
     #[Assert\Regex(pattern: '~^(https?://|/images/)\S+$~', message: 'Use a full web address, or a path that starts with /images/.')]
     private ?string $imageUrl = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100)]
+    private ?string $photographer = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    #[Assert\Url(requireTld: true)]
+    private ?string $photoUrl = null;
 
     #[ORM\ManyToOne(inversedBy: 'products')]
     #[ORM\JoinColumn(nullable: false)]
@@ -88,6 +101,25 @@ class Product
         return $this;
     }
 
+    public function getFeatures(): ?string
+    {
+        return $this->features;
+    }
+
+    public function setFeatures(?string $features): static
+    {
+        $this->features = $features;
+
+        return $this;
+    }
+
+    public function getFeatureList(): array
+    {
+        $lines = array_map('trim', explode("\n", (string) $this->features));
+
+        return array_values(array_filter($lines, fn (string $line) => $line !== ''));
+    }
+
     public function getPrice(): ?int
     {
         return $this->price;
@@ -120,6 +152,30 @@ class Product
     public function setImageUrl(?string $imageUrl): static
     {
         $this->imageUrl = $imageUrl;
+
+        return $this;
+    }
+
+    public function getPhotographer(): ?string
+    {
+        return $this->photographer;
+    }
+
+    public function setPhotographer(?string $photographer): static
+    {
+        $this->photographer = $photographer;
+
+        return $this;
+    }
+
+    public function getPhotoUrl(): ?string
+    {
+        return $this->photoUrl;
+    }
+
+    public function setPhotoUrl(?string $photoUrl): static
+    {
+        $this->photoUrl = $photoUrl;
 
         return $this;
     }

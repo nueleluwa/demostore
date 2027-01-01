@@ -13,6 +13,17 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['name'], message: 'This category name is already used.')]
 class Category
 {
+    public const ICONS = [
+        'Label' => 'tag',
+        'Headphones' => 'headphones',
+        'Phone' => 'phone',
+        'Bag' => 'handbag',
+        'Book' => 'book',
+        'House' => 'house-door',
+        'Gift' => 'gift',
+        'Paint palette' => 'palette',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -25,6 +36,11 @@ class Category
 
     #[ORM\Column(length: 120, unique: true)]
     private ?string $slug = null;
+
+    #[ORM\Column(length: 30, options: ['default' => 'tag'])]
+    #[Assert\NotNull]
+    #[Assert\Choice(choices: self::ICONS)]
+    private ?string $icon = 'tag';
 
     #[ORM\OneToMany(targetEntity: Product::class, mappedBy: 'category')]
     private Collection $products;
@@ -64,6 +80,18 @@ class Category
     public function setSlug(string $slug): static
     {
         $this->slug = $slug;
+
+        return $this;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    public function setIcon(?string $icon): static
+    {
+        $this->icon = $icon;
 
         return $this;
     }

@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use App\Form\RegistrationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,7 +18,9 @@ class SecurityController extends AbstractController
             return $this->redirect('/');
         }
 
-        return $this->render('security/login.html.twig', [
+        return $this->render('security/account.html.twig', [
+            'tab' => 'login',
+            'form' => $this->createForm(RegistrationType::class, new User(), ['action' => $this->generateUrl('app_register')]),
             'lastEmail' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),
         ]);

@@ -185,22 +185,23 @@ These are practice accounts for your own laptop only.
 
 There are two customers so you can check that one cannot change the other's review.
 
-You can also create your own customer account with the "Sign up" link. The password must have at least 8 characters.
+You can also create your own customer account. Click the account icon and choose the "Sign up" tab. The password must have at least 8 characters.
 
 The database needs no username or password.
 
 ## Part 5: Try the store
 
-1. Search for a product, then click a category
+1. Open Products, search for something, then click a category
 2. Open a product and add it to your cart
 3. Go to checkout and log in as the customer
 4. Enter a name, address and phone number, then place the order
 5. Press "Pay now (demo)". No real money moves.
 6. Open "My orders"
-7. Log out, then log in as the admin
+7. Log out, then log in as the admin. The admin links are in the account menu, at the top right
 8. Open "Manage orders" and change the status of the order
 9. Try "Manage products" and add a new product
-10. Log in as Tolu and write a review on the Ceramic Mug. Notice that Tolu can edit that review but not Ada's.
+10. Send a message from the Contact page, then read it as the admin under "Read messages"
+11. Log in as Tolu and write a review on the Ceramic Mug. Notice that Tolu can edit that review but not Ada's.
 
 ## Part 6: Start your own project
 
@@ -275,8 +276,9 @@ Ojalane is a small online shop built to teach how online shopping works.
 1. Visitors can browse and search products, filter by category and use a cart
 2. Customers can sign up, log in, check out and see their past orders
 3. Customers can review a product, and edit or delete only their own review
-4. The admin can manage products, categories and order status, and delete any review
-5. Prices are shown in naira
+4. Visitors can send a message from the Contact page
+5. The admin can manage products, categories and order status, delete any review and read messages
+6. Prices are shown in naira
 
 ### What it is built with
 
@@ -289,7 +291,7 @@ Ojalane is a small online shop built to teach how online shopping works.
 
 A click in the browser goes to a **route**. The route runs a **controller**. The controller asks a **service** to do the work, such as adding to the cart or creating an order. Then a **Twig** template draws the page.
 
-The data has six main parts: users, categories, products, orders, order items and reviews. A category has many products. A user has many orders. An order has many items. A review belongs to one product and one user.
+The data has seven main parts: users, categories, products, orders, order items, reviews and contact messages. A category has many products. A user has many orders. An order has many items. A review belongs to one product and one user.
 
 ## Part 8: The steps it took to build
 
@@ -309,6 +311,8 @@ The project was built in ten phases, then tests and documents were added.
 12. **Reviews.** Added customer reviews, with a rule that protects each person's own review.
 13. **Search and page numbers.** Added product search, and page numbers on the admin and order lists.
 14. **Brand.** Gave the shop its name, colours, drawings and layout.
+15. **Design improvements.** Added a main menu, icons, an account page with tabs, product features, About and Contact pages, and a full footer.
+16. **Product photos.** Replaced the product drawings with free stock photos, and added a Photo credits page that names each photographer and links to the original.
 
 To see this history yourself:
 
@@ -322,8 +326,9 @@ For the commands, files and ideas behind each phase, with practice exercises, re
 
 1. No real payments
 2. No emails or password reset
-3. No picture uploads (the pictures are drawings stored in `public/images/products`)
-4. Cancelling an order does not put the items back in stock
+3. No picture uploads (the pictures are photos stored in `public/images/products`)
+4. Some footer items, such as Delivery and Privacy, are placeholders with no page yet
+5. Cancelling an order does not put the items back in stock
 
 ## Part 10: If something goes wrong
 
@@ -345,7 +350,7 @@ Run `php bin/console cache:clear`. If it says OK, carry on.
 **"no such table"**
 Run Part 3, Step 5 again.
 
-**"no such table: review"**
+**"no such table" or "no such column" after downloading changes**
 Your database is from an older copy. Follow "Already had an older copy?" in Part 3.
 
 **"Environment variable not found" or "APP_SECRET" errors**
@@ -361,4 +366,4 @@ Use another number, for example `php -S 127.0.0.1:8001 -t public`.
 Check your internet connection. Bootstrap and the fonts are downloaded from the internet.
 
 **You want to check that everything works**
-Run `php bin/phpunit`. You should see `OK (14 tests, 49 assertions)`.
+Run `php bin/phpunit`. You should see `OK (26 tests, 115 assertions)`.

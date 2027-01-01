@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ tab == 'login' ? 'Log in' : 'Sign up' }}{% endblock %}
+
+{% block body %}
+    <div class="account-card">
+        <h1>Your account</h1>
+
+        <div class="nav account-tabs" role="tablist" aria-label="Log in or sign up">
+            <a class="nav-link {{ tab == 'login' ? 'active' }}" id="login-tab" href="{{ path('app_login') }}" role="tab" data-bs-toggle="tab" data-bs-target="#login-panel" aria-controls="login-panel" aria-selected="{{ tab == 'login' ? 'true' : 'false' }}">Log in</a>
+            <a class="nav-link {{ tab == 'signup' ? 'active' }}" id="signup-tab" href="{{ path('app_register') }}" role="tab" data-bs-toggle="tab" data-bs-target="#signup-panel" aria-controls="signup-panel" aria-selected="{{ tab == 'signup' ? 'true' : 'false' }}">Sign up</a>
+        </div>
+
+        <div class="tab-content">
+            <div class="tab-pane {{ tab == 'login' ? 'show active' }}" id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+                <p>Welcome back. Log in to check out, see your orders and write reviews.</p>
+
+                {% if error %}
+                    <div class="alert alert-danger" role="alert"><i class="bi bi-x-circle" aria-hidden="true"></i> {{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                {% endif %}
+
+                <form method="post" action="{{ path('app_login') }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" type="email" id="email" name="_username" value="{{ lastEmail }}" autocomplete="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" type="password" id="password" name="_password" autocomplete="current-password" required>
+                    </div>
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                    <button class="btn btn-primary w-100" type="submit">Log in</button>
+                </form>
+            </div>
+
+            <div class="tab-pane {{ tab == 'signup' ? 'show active' }}" id="signup-panel" role="tabpanel" aria-labelledby="signup-tab">
+                <p>Create an account to place orders and review what you buy.</p>
+
+                {{ form_start(form) }}
+                    {{ form_widget(form) }}
+                    <button class="btn btn-primary w-100" type="submit">Create account</button>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -15,9 +15,9 @@ class CheckoutType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('customerName', TextType::class, ['label' => 'Full name'])
-            ->add('address', TextareaType::class, ['label' => 'Delivery address'])
-            ->add('phone', TelType::class, ['label' => 'Phone number']);
+            ->add('customerName', TextType::class, ['label' => 'Full name', 'attr' => ['autocomplete' => 'name']])
+            ->add('address', TextareaType::class, ['label' => 'Delivery address', 'attr' => ['autocomplete' => 'street-address']])
+            ->add('phone', TelType::class, ['label' => 'Phone number', 'attr' => ['autocomplete' => 'tel']]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

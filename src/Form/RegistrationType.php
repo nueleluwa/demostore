@@ -20,14 +20,17 @@ class RegistrationType extends AbstractType
         $builder
             ->add('displayName', TextType::class, [
                 'help' => 'Shown next to your reviews.',
+                'attr' => ['autocomplete' => 'nickname'],
             ])
             ->add('email', EmailType::class, [
                 'empty_data' => '',
+                'attr' => ['autocomplete' => 'email'],
             ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'mapped' => false,
-                'first_options' => ['label' => 'Password'],
+                'options' => ['attr' => ['autocomplete' => 'new-password']],
+                'first_options' => ['label' => 'Password', 'help' => 'Use at least 8 characters.'],
                 'second_options' => ['label' => 'Repeat password'],
                 'invalid_message' => 'The two passwords do not match.',
                 'constraints' => [

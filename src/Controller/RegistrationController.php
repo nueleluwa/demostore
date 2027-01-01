@@ -21,7 +21,7 @@ class RegistrationController extends AbstractController
         }
 
         $user = new User();
-        $form = $this->createForm(RegistrationType::class, $user);
+        $form = $this->createForm(RegistrationType::class, $user, ['action' => $this->generateUrl('app_register')]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -31,7 +31,10 @@ class RegistrationController extends AbstractController
             return $security->login($user, 'form_login', 'main') ?? $this->redirect('/');
         }
 
-        return $this->render('registration/register.html.twig', [
+        return $this->render('security/account.html.twig', [
+            'tab' => 'signup',
+            'lastEmail' => '',
+            'error' => null,
             'form' => $form,
         ]);
     }
