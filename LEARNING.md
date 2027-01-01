@@ -429,3 +429,137 @@ You are logged in without the needed role. Use the admin account for `/admin`.
 
 **`composer install` ends with `cache:clear [KO]`**
 This can happen when an old global Composer package gets in the way. Run `php bin/console cache:clear` yourself. If that works, the project is fine.
+
+## Core concepts explained
+
+Each concept in plain English, using the Demo Store as the example.
+
+### 1. MVC and routing
+
+MVC splits an app into three jobs:
+
+1. **Model:** the data and its rules (`src/Entity`)
+2. **View:** what the user sees (`templates`)
+3. **Controller:** receives the request and returns a response (`src/Controller`)
+
+A **route** connects a URL to a controller method:
+
+```php
+#[Route('/product/{slug}', name: 'app_product_show', methods: ['GET'])]
+```
+
+For `/product/ceramic-mug`, Symfony matches the route, finds the product with that slug and passes it to the method, which renders a Twig template. If no product matches, the visitor gets a 404 "not found" page.
+
+**Services** hold reusable work, such as `src/Service/UserService.php`. Symfony supplies them to whatever asks for them in its constructor or method. This is **dependency injection**.
+
+### 2. CRUD
+
+Create, read, update and delete. See `src/Controller/Admin/ProductController.php`.
+
+| Action | Typical request | Method |
+|---|---|---|
+| Create | GET shows the form, POST saves it | `new()` |
+| Read | GET | `index()` |
+| Update | GET shows the form, POST saves it | `edit()` |
+| Delete | POST only | `delete()` |
+
+Delete never uses GET, because visiting a link should not destroy data.
+
+### 3. Entities and Doctrine
+
+An **entity** is a PHP class mapped to a database table. Each object is a row. **Doctrine** translates between the two.
+
+1. A **repository** fetches data
+2. The **entity manager** saves and deletes it
+3. `persist()` keeps track of a new object
+4. `flush()` writes all waiting changes to the database
+5. `remove()` marks an object for deletion at the next flush
+
+An object loaded from the database is already tracked, so editing it only needs `flush()`.
+
+### 4. Migrations
+
+A **migration** is a file describing a change to the database structure. After changing an entity, you generate a migration, read it and run it. Everyone then gets the same structure, and the changes are recorded in Git.
+
+### 5. Relationships
+
+1. **One-to-many / many-to-one:** one category has many products, and each product has one category
+2. **Many-to-many:** each record on one side can link to many on the other, such as a product in several categories. The database needs a third **join table**, which Doctrine manages. The Demo Store does not use this
+
+The **owning side** is the one Doctrine watches when saving. In one-to-many, it is the "many" side, which holds the foreign key.
+
+### 6. Forms and validation
+
+A **form class** such as `src/Form/ProductType.php` lists the fields and links them to an entity.
+
+1. `handleRequest()` reads the submitted data
+2. `isSubmitted()` checks that the form was sent
+3. `isValid()` checks rules such as `NotBlank` and `Positive`
+4. If all pass, save and redirect. If not, show the form again with errors
+
+Validation must happen on the server, because browser checks can be bypassed. Redirecting after saving stops a page refresh from submitting twice.
+
+### 7. Authentication
+
+This answers **"who are you?"**
+
+1. The **firewall** in `config/packages/security.yaml` handles login and logout
+2. The **user provider** looks users up by email
+3. Passwords are **hashed**, which is a one-way scramble. At login, the entered password is checked against the hash. The original is never stored
+
+### 8. Authorisation
+
+This answers **"what may you do?"** The Demo Store uses three layers:
+
+1. `access_control` protects every URL starting with `/admin`
+2. `#[IsGranted('ROLE_ADMIN')]` protects a controller
+3. An **ownership check** stops a customer seeing another customer's order:
+
+```php
+if ($order->getUser() !== $this->getUser()) {
+    throw $this->createAccessDeniedException();
+}
+```
+
+A **voter** is a class that holds such a rule in one place, so controllers and templates can ask the same question. Hiding a button is not security. The server must still check.
+
+A **role hierarchy** lets one role include another, such as admin including moderator. The Demo Store does not use voters or a role hierarchy.
+
+### 9. CSRF protection
+
+**Cross-site request forgery** is when another website tricks your logged-in browser into sending a request. The defence is a secret **token** in the form that the other site cannot read. Symfony forms add it automatically when CSRF protection is on. Hand-written forms need it added and then checked with `isCsrfTokenValid()`.
+
+### 10. Pagination
+
+Pagination loads one page of results at a time. In `src/Repository/ProductRepository.php`, `setMaxResults()` sets the page size and `setFirstResult()` skips earlier pages. With 6 per page, page 3 skips 12. The total count gives the number of pages.
+
+### 11. Testing
+
+A **functional test** acts like a browser: it requests a page and checks the result. `tests/StoreTest.php` checks the home page, the cart and that a normal user cannot open the admin area. A **unit test** checks one class on its own. Tests use a separate database so your demo data stays safe.
+
+### 12. Advanced topics
+
+These go beyond the Demo Store.
+
+1. **Image upload:** check the file type and size, give the file a new safe name, and save only that name in the database
+2. **Role management:** let admins promote or demote users, and block everyone else
+3. **Error handling:** show friendly error pages instead of crashes
+4. **Deployment readiness:** production mode, debugging off, secrets kept out of Git and no demo passwords
+
+### Check your understanding
+
+Answer each in your own words before reading the answers.
+
+1. What happens when someone opens a product page?
+2. What is the difference between authentication and authorisation?
+3. What stops one customer seeing another's order by changing the ID in the URL?
+4. What is the difference between `persist()` and `flush()`?
+5. Why use migrations instead of editing the database by hand?
+
+Short answers:
+
+1. Request, route, controller, database lookup, template, response
+2. Identity compared with permission
+3. A check on the server that the order belongs to the logged-in user
+4. `persist()` tracks the object. `flush()` writes to the database
+5. Database changes become repeatable, shared and recorded
